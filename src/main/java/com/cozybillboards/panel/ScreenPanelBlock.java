@@ -15,13 +15,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * An LED screen block. Right-click: the whole screen switches to the next ad (sneak + right-click: previous).
- * Channel 0 is "off".
- */
+/** An LED screen block, always on. Right-click: the whole screen switches to the next ad (sneak + right-click: previous). */
 public class ScreenPanelBlock extends PanelBlock {
 
-    public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 0, Ads.SCREEN_COUNT);
+    public static final IntegerProperty CHANNEL = IntegerProperty.create("channel", 0, Ads.SCREEN_COUNT - 1);
     public static final MapCodec<ScreenPanelBlock> CODEC = simpleCodec(ScreenPanelBlock::new);
 
     public ScreenPanelBlock(Properties properties) {
@@ -42,8 +39,7 @@ public class ScreenPanelBlock extends PanelBlock {
 
     @Override
     public Ads.Ad ad(BlockState state) {
-        int ch = state.getValue(CHANNEL);
-        return ch > 0 && ch <= Ads.SCREEN.size() ? Ads.SCREEN.get(ch - 1) : null;
+        return Ads.SCREEN.get(Math.min(state.getValue(CHANNEL), Ads.SCREEN.size() - 1));
     }
 
     @Override
@@ -59,12 +55,12 @@ public class ScreenPanelBlock extends PanelBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            int total = Ads.SCREEN_COUNT + 1;
+            int total = Ads.SCREEN_COUNT;
             int next = (state.getValue(CHANNEL) + (player.isShiftKeyDown() ? total - 1 : 1)) % total;
             for (BlockPos p : board(level, pos, state.getValue(FACING))) {
                 level.setBlock(p, level.getBlockState(p).setValue(CHANNEL, next), Block.UPDATE_ALL);
             }
-            level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, next == 0 ? 0.7F : 1.3F);
+            level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, 1.3F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

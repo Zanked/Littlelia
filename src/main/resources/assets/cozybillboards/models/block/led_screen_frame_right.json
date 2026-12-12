@@ -1,75 +1,76 @@
 {
  "parent": "block/block",
  "textures": {
-  "outer": "cozybillboards:block/led_screen_bezel",
-  "particle": "cozybillboards:block/led_screen_bezel"
+  "face": "cozybillboards:block/led_screen_frame_v",
+  "edge": "cozybillboards:block/led_screen_frame_edge",
+  "particle": "cozybillboards:block/led_screen_frame_v"
  },
  "elements": [
   {
    "from": [
     0,
     0,
-    -0.5
+    -0.98
    ],
    "to": [
+    2.0,
     16,
-    1,
     0
    ],
    "faces": {
     "north": {
      "uv": [
+      14.0,
       0,
-      15,
       16,
       16
      ],
-     "texture": "#outer"
+     "texture": "#face"
     },
     "south": {
      "uv": [
       0,
-      15,
-      16,
+      0,
+      2.0,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
       16,
-      15,
-      16.5,
+      0,
+      16.98,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
-      -0.5,
-      15,
+      -0.98,
+      0,
       0,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
       0,
-      -0.5,
-      16,
+      -0.98,
+      2.0,
       0
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "down": {
      "uv": [
       0,
       16,
-      16,
-      16.5
+      2.0,
+      16.98
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     }
    }
   }

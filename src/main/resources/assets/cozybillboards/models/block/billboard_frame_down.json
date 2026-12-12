@@ -1,9 +1,9 @@
 {
  "parent": "block/block",
  "textures": {
-  "outer": "cozybillboards:block/billboard_frame",
-  "particle": "cozybillboards:block/billboard_frame",
-  "lip": "cozybillboards:block/billboard_gold"
+  "face": "cozybillboards:block/billboard_frame_h",
+  "edge": "cozybillboards:block/billboard_frame_edge",
+  "particle": "cozybillboards:block/billboard_frame_h"
  },
  "elements": [
   {
@@ -14,45 +14,45 @@
    ],
    "to": [
     16,
-    2,
+    2.0,
     0
    ],
    "faces": {
     "north": {
      "uv": [
       0,
-      14,
+      14.0,
       16,
       16
      ],
-     "texture": "#outer"
+     "texture": "#face"
     },
     "south": {
      "uv": [
       0,
-      14,
+      14.0,
       16,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "east": {
      "uv": [
       16,
-      14,
+      14.0,
       17.0,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "west": {
      "uv": [
       -1.0,
-      14,
+      14.0,
       0,
       16
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "up": {
      "uv": [
@@ -61,7 +61,7 @@
       16,
       0
      ],
-     "texture": "#outer"
+     "texture": "#edge"
     },
     "down": {
      "uv": [
@@ -70,75 +70,7 @@
       16,
       17.0
      ],
-     "texture": "#outer"
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    2,
-    -0.5
-   ],
-   "to": [
-    16,
-    2.5,
-    0
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      13.5,
-      16,
-      14
-     ],
-     "texture": "#lip"
-    },
-    "south": {
-     "uv": [
-      0,
-      13.5,
-      16,
-      14
-     ],
-     "texture": "#lip"
-    },
-    "east": {
-     "uv": [
-      16,
-      13.5,
-      16.5,
-      14
-     ],
-     "texture": "#lip"
-    },
-    "west": {
-     "uv": [
-      -0.5,
-      13.5,
-      0,
-      14
-     ],
-     "texture": "#lip"
-    },
-    "up": {
-     "uv": [
-      0,
-      -0.5,
-      16,
-      0
-     ],
-     "texture": "#lip"
-    },
-    "down": {
-     "uv": [
-      0,
-      16,
-      16,
-      16.5
-     ],
-     "texture": "#lip"
+     "texture": "#edge"
     }
    }
   }

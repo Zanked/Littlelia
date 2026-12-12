@@ -19,7 +19,7 @@ round the outside. Clicking the front of a board with the same block adds one on
 - **Strawberry Milk Billboard**: wooden frame with a gold lip. Right-click lights the whole board up.
   Made for 3×2 (32 px per block). Recipe gives 6 blocks.
 - **LED Screen**: right-click switches the whole screen to the next animated ad (sneak: previous);
-  the first channel is "off". Ads: Fizzberry Soda, Moonlit Theater, Café Lumière, Welcome to Littlelia (4×2 = 32 px per block).
+ screens are always on. Ads: Fizzberry Soda, Moonlit Theater, Café Lumière, Welcome to Littlelia (4×2 = 32 px per block).
 - **Neon signs**: Open, Café, Heart, Star, Coffee Cup. Right-click switches them on/off.
 
 ## Adding a billboard

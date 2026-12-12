@@ -76,7 +76,7 @@ public class CozyBillboards {
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(2.0F)
                     .sound(SoundType.METAL)
-                    .lightLevel(s -> s.getValue(ScreenPanelBlock.CHANNEL) > 0 ? 11 : 0)));
+                    .lightLevel(s -> 11)));
 
     static {
         PANELS.add(LED_SCREEN);

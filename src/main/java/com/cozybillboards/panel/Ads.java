@@ -23,7 +23,7 @@ public final class Ads {
 
     public static final Ad STRAWBERRY_MILK = new Ad("strawberry_milk", 1, 1, 1.5F);
 
-    /** What LED screens can play. Channel 0 is "off", channel N shows SCREEN.get(N - 1). */
+    /** What LED screens can play: channel N shows SCREEN.get(N). */
     public static final List<Ad> SCREEN = List.of(
             new Ad("fizzberry_soda", 4, 6, 2.0F),
             new Ad("moonlit_theater", 4, 5, 2.0F),

@@ -102,8 +102,9 @@ GRADES = {
     'modern': dict(blur=0.35, desat=0.08, lift=6, contrast=1.0, tone=0.06, sepia=(255, 232, 196), grain=2.2, vignette=0.10, texture='canvas'),
 }
 
-def finish(img, w, h, grade, seed=0):
-    g = GRADES[grade]
+def finish(img, w, h, grade, seed=0, blur=None):
+    g = dict(GRADES[grade])
+    if blur is not None: g['blur'] = blur
     rng = np.random.default_rng(seed)
     big = np.asarray(img).astype(np.float32)
     H_, W_ = big.shape[:2]
@@ -323,24 +324,78 @@ def sunflowers(p, r):             # after Van Gogh (public domain)
         p.ell(hx, hy, hr * 0.42, hr * 0.42 * 1.4, p.rad(hx, hy, hr * 0.5, [(0, rgb('7a4a16')), (1, rgb('4a2a0c'))]))
         for t in range(12): p.ell(hx + r.uniform(-hr, hr) * 0.3, hy + r.uniform(-hr, hr) * 0.4, 0.004, 0.004, rgb('c88a2a'))
 
-def pearl_girl(p, r):             # after Vermeer (c. 1665, public domain)
-    p.fill(p.rad(0.5, 0.5, 0.7, [(0, rgb('2a2a24')), (1, rgb('0e0e0c'))]))
-    # shoulders / jacket
-    p.poly([(0.15, 1.0), (0.25, 0.78), (0.55, 0.70), (0.85, 0.82), (0.9, 1.0)], p.lin(0, 0.7, 0, 1, [(0, rgb('a8823e')), (1, rgb('5e4420'))]))
-    p.poly([(0.4, 0.74), (0.55, 0.72), (0.5, 0.86)], rgb('f2ecde'))   # collar
-    # face
-    p.ell(0.52, 0.50, 0.21, 0.24, p.rad(0.46, 0.44, 0.3, [(0, rgb('f6dcc0')), (0.7, rgb('d9a888')), (1, rgb('8a5a44'))]))
-    p.ell(0.44, 0.47, 0.035, 0.022, rgb('2a1a14')); p.ell(0.445, 0.465, 0.01, 0.008, rgb('ffffff'))
-    p.ell(0.63, 0.47, 0.03, 0.02, rgb('2a1a14')); p.ell(0.634, 0.465, 0.009, 0.007, rgb('ffffff'))
-    p.curve([(0.53, 0.48), (0.55, 0.57), (0.52, 0.59)], rgb('b07a60'), 1.0)
-    p.ell(0.53, 0.66, 0.05, 0.022, rgb('b8483e')); p.ell(0.52, 0.655, 0.02, 0.006, rgb('f0a090'))
-    # turban: blue band and hanging yellow cloth
-    p.poly([(0.28, 0.42), (0.32, 0.18), (0.52, 0.10), (0.74, 0.16), (0.76, 0.30), (0.62, 0.30), (0.44, 0.33)],
-           p.lin(0.3, 0.1, 0.75, 0.3, [(0, rgb('3a5ea8')), (0.5, rgb('7aa0d8')), (1, rgb('25407a'))]))
-    p.poly([(0.52, 0.08), (0.62, 0.02), (0.72, 0.05), (0.74, 0.16), (0.62, 0.14)], rgb('e8c870'))
-    p.poly([(0.70, 0.12), (0.86, 0.20), (0.88, 0.62), (0.80, 0.66), (0.76, 0.30)], p.lin(0.7, 0, 0.9, 0, [(0, rgb('f0d47a')), (1, rgb('a88a3a'))]))
-    # the pearl
-    p.ell(0.36, 0.64, 0.026, 0.03, p.rad(0.35, 0.63, 0.035, [(0, rgb('ffffff')), (0.4, rgb('d8dce0')), (1, rgb('6a6e74'))]))
+def pearl_girl(p, r):             # after Vermeer (c. 1665, public domain), as a blocky Minecraft-style portrait
+    c = p.c
+    p.fill(p.rad(0.35, 0.4, 0.8, [(0, rgb('34302a')), (1, rgb('0c0b09'))]))
+    COL = {'B': rgb('3e64ae'), 'b': rgb('2c4a88'), 'h': rgb('6f94d4'), 'Y': rgb('e6c463'), 'y': rgb('b8953c'),
+           'S': rgb('f0cba6'), 's': rgb('d9ab86'), 'P': rgb('eaa6a0'), 'N': rgb('dba684'), 'W': rgb('f6f3ea'),
+           'E': rgb('3a2618'), 'L': rgb('c8524c'), 'l': rgb('e07a6c'), 'e': rgb('c8967a'),
+           'J': rgb('8a6630'), 'j': rgb('5a421c'), 'C': rgb('f3eee2'), 'K': rgb('2a1c10')}
+
+    def face(origin, ux, uy, grid, light):
+        """Paint a pixel grid on a parallelogram: cell (i, j) spans origin + i*ux + j*uy."""
+        n_rows = len(grid); n_cols = len(grid[0])
+        for j, row in enumerate(grid):
+            for i, ch in enumerate(row):
+                if ch == '.': continue
+                x = origin[0] + i * ux[0] + j * uy[0]; y = origin[1] + i * ux[1] + j * uy[1]
+                c.move_to(x, y); c.line_to(x + ux[0], y + ux[1]); c.line_to(x + ux[0] + uy[0], y + ux[1] + uy[1])
+                c.line_to(x + uy[0], y + uy[1]); c.close_path()
+                col = COL[ch]; k = light * (1 + r.uniform(-0.025, 0.025))
+                c.set_source_rgba(min(1, col[0] * k), min(1, col[1] * k), min(1, col[2] * k), 1); c.fill_preserve()
+                c.set_line_width(0.6); c.stroke()      # close the hairline gaps between cells
+
+    F = p.k(32)                   # head: 32 texture pixels, so each face pixel is exactly 4x4
+    D = p.k(16)                   # side face: 2 texture pixels per cell
+    x0, y0 = p.k(10), p.k(24)
+    cell = F / 8
+    sx, sy = D / 8, -D / 16       # one step "into" the picture on the side and top faces
+
+    # torso (jacket) first, behind the head
+    tx, ty, tw = x0 - cell * 1.5, y0 + F + cell * 0.2, F + cell * 3
+    face((tx, ty), (tw / 11, 0), (0, cell), ['JJJJJCCJJJJ', 'JJJJJCCJJJJ', 'JJJJJJJJJJJ', 'JjJJJJJJJjJ', 'JJJJJJJJJJJ',
+                                              'JJJJJJJJJJJ', 'JJJJJJJJJJJ', 'JJJJJJJJJJJ'], 1.0)
+    face((tx + tw, ty), (sx, sy), (0, cell), ['jjjjjjjj'] * 8, 0.62)
+    face((tx, ty), (tw / 11, 0), (sx, sy), ['jjjjjjjj'[:1] * 11] * 8, 0.9)   # shoulders' top
+    # yellow cloth hanging behind the head, down to the shoulder
+    face((x0 + F + sx * 5, y0 + sy * 5 + cell * 2), (sx, sy), (0, cell), ['YYY', 'YyY', 'YYY', 'yYY', 'YYY', 'YYy', 'YYY', 'yYY', 'YYY'], 0.85)
+
+    front = ['BhBBBhBB',
+             'BBbBBBbB',
+             'SSSSSSSS',
+             'SWESSWES',
+             'SSSSSSSS',
+             'SPSNNSPS',
+             'SSSlLSSS',
+             'sSSSSSSs']
+    side = ['BBBBBBBB',
+            'BBBbBBBB',
+            'ssssYYYY',
+            'sseeYYYY',
+            'sseeYyYY',
+            'ssssYYYY',
+            'ssssYYyY',
+            'ssssYYYY']
+    top = ['hBBBBBBh', 'BBbBBBBB', 'BBBBBbBB', 'BhBBBBBB', 'BBBBYYBB', 'BBBYYYYB', 'BBBBYYBB', 'BBBBBBBB']
+    face((x0, y0), (cell, 0), (0, cell), front, 1.0)
+    face((x0 + F, y0), (sx, sy), (0, cell), side, 0.76)
+    face((x0, y0), (cell, 0), (sx, sy), top, 1.12)
+    # hat-layer rim: the turban sticks out a little, like a Minecraft hat overlay
+    c.rectangle(x0 - cell * 0.25, y0 + cell * 1.85, F + cell * 0.25, cell * 0.3); p.src(rgb('1e3366', 0.55)); c.fill()
+
+    # the pearl: a small white cube on the ear
+    px_, py_ = x0 + F + sx * 2.2, y0 + sy * 2.2 + cell * 5.4
+    q = cell * 0.85
+    c.rectangle(px_ - 1.5, py_ - q * 0.25 - 1.5, q * 1.5 + 3, q * 1.25 + 3); p.src(rgb('3a2a1e', 0.6)); c.fill()
+    face((px_, py_), (q, 0), (0, q), ['W'], 1.0)
+    face((px_ + q, py_), (q * 0.5, -q * 0.25), (0, q), ['W'], 0.7)
+    face((px_, py_), (q, 0), (q * 0.5, -q * 0.25), ['W'], 1.15)
+    c.rectangle(px_ + q * 0.15, py_ + q * 0.15, q * 0.3, q * 0.3); p.src(rgb('ffffff')); c.fill()
+
+    # soft key light from the left on the whole figure, as in the painting
+    p.rect(0, 0, 1, 1, p.lin(0, 0, 1, 0, [(0, rgb('fff2d8', 0.10)), (0.6, rgb('000000', 0)), (1, rgb('000000', 0.25))]))
+
+pearl_girl.blur = 0.12            # keep the block pixels crisp
 
 def the_cry(p, r):                # after Munch (1893, public domain)
     p.fill(rgb('e07a3a'))
@@ -701,7 +756,7 @@ def render(entry, seed):
     p = P(w, h)
     fn(p, random.Random(seed))
     grade = 'print' if fr == 'paper' else ('old' if fr in ('gold', 'walnut') else 'modern')
-    a = finish(p.image(), w, h, grade, seed=seed)
+    a = finish(p.image(), w, h, grade, seed=seed, blur=getattr(fn, 'blur', None))
     a = frame(a, fr, seed)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
 

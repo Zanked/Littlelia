@@ -39,13 +39,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * One panel of a wall board. Panels of the same kind side by side and above one another, facing the same way,
- * join into one board of any shape: the frame is only drawn round the outside (UP, DOWN, LEFT, RIGHT say whether
+ * A full billboard block, connecting like MiniaTuria's facade blocks. Blocks of the same kind side by side and
+ * above one another, facing the same way, join into one board of any shape: the frame is only drawn round the outside (UP, DOWN, LEFT, RIGHT say whether
  * a panel of the board is on that side, left and right as you look at it), and PanelRenderer spreads the picture
  * over the whole board, each panel drawing its own piece.
  *
- * Building: place panels one by one, or click a panel with another panel of the same kind and the new one
- * goes next to it on the side of the panel you clicked nearest (left, right, top or bottom edge).
+ * Building: place blocks one by one like any block. A block placed against a block of the same kind takes its
+ * facing, so it always joins the board. Clicking the front of a board with the same block puts the new one next
+ * to it on the side you clicked nearest (left, right, top or bottom edge).
  */
 public abstract class PanelBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
@@ -70,7 +71,7 @@ public abstract class PanelBlock extends HorizontalDirectionalBlock implements E
                 .setValue(UP, false).setValue(DOWN, false).setValue(LEFT, false).setValue(RIGHT, false));
     }
 
-    /** Panel thickness in pixels; the picture sits on the front face. */
+    /** Block depth in pixels (16 = full block); the picture sits on the front face. */
     public int depth() {
         return depth;
     }
@@ -140,11 +141,13 @@ public abstract class PanelBlock extends HorizontalDirectionalBlock implements E
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction clicked = ctx.getClickedFace();
-        Direction f = clicked.getAxis().isHorizontal() ? clicked : ctx.getHorizontalDirection().getOpposite();
-        BlockState state = defaultBlockState().setValue(FACING, f);
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
+        // the front faces the player, unless placed against a block of the same kind: then it joins that board
+        Direction f = ctx.getHorizontalDirection().getOpposite();
+        BlockState against = level.getBlockState(pos.relative(ctx.getClickedFace().getOpposite()));
+        if (against.is(this)) f = against.getValue(FACING);
+        BlockState state = defaultBlockState().setValue(FACING, f);
         Direction right = toRight(f);
         for (Direction d : new Direction[] {right, right.getOpposite(), Direction.UP, Direction.DOWN}) {
             if (joins(level, pos.relative(d), f)) {
@@ -170,6 +173,7 @@ public abstract class PanelBlock extends HorizontalDirectionalBlock implements E
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         Direction f = state.getValue(FACING);
+        if (hit.getDirection() != f) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         Direction right = toRight(f);
         Vec3 at = hit.getLocation().subtract(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         double du = at.x * right.getStepX() + at.z * right.getStepZ();

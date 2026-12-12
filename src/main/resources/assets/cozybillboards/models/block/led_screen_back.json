@@ -1,5 +1,5 @@
 {
- "parent": "block/block",
+ "parent": "block/cube",
  "textures": {
   "front": "cozybillboards:block/led_screen_front",
   "side": "cozybillboards:block/led_screen_side",
@@ -10,7 +10,7 @@
    "from": [
     0,
     0,
-    13
+    0
    ],
    "to": [
     16,
@@ -25,7 +25,8 @@
       16,
       16
      ],
-     "texture": "#front"
+     "texture": "#front",
+     "cullface": "north"
     },
     "south": {
      "uv": [
@@ -41,37 +42,41 @@
      "uv": [
       0,
       0,
-      3,
+      16,
       16
      ],
-     "texture": "#side"
+     "texture": "#side",
+     "cullface": "east"
     },
     "west": {
      "uv": [
-      13,
+      0,
       0,
       16,
       16
      ],
-     "texture": "#side"
+     "texture": "#side",
+     "cullface": "west"
     },
     "up": {
      "uv": [
       0,
-      13,
+      0,
       16,
       16
      ],
-     "texture": "#side"
+     "texture": "#side",
+     "cullface": "up"
     },
     "down": {
      "uv": [
       0,
       0,
       16,
-      3
+      16
      ],
-     "texture": "#side"
+     "texture": "#side",
+     "cullface": "down"
     }
    }
   }

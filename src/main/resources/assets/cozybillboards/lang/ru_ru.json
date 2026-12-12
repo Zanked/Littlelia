@@ -1,11 +1,11 @@
 {
- "block.cozybillboards.strawberry_milk_billboard": "Панель щита «Клубничное молоко»",
+ "block.cozybillboards.strawberry_milk_billboard": "Щит «Клубничное молоко»",
  "itemGroup.cozybillboards": "Cozy Billboards",
  "block.cozybillboards.neon_open": "Неоновая вывеска «Open»",
  "block.cozybillboards.neon_cafe": "Неоновая вывеска «Café»",
  "block.cozybillboards.neon_heart": "Неоновое сердце",
  "block.cozybillboards.neon_star": "Неоновая звезда",
  "block.cozybillboards.neon_coffee": "Неоновая чашка кофе",
- "block.cozybillboards.led_screen": "Панель LED-экрана",
- "tooltip.cozybillboards.panel": "Ставь панели рядом — они соберутся в один щит · клик панелью по панели добавит ещё одну"
+ "block.cozybillboards.led_screen": "LED-экран",
+ "tooltip.cozybillboards.panel": "Блоки рядом сливаются в один щит · клик тем же блоком по лицевой стороне добавит блок с той стороны"
 }

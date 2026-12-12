@@ -55,9 +55,8 @@ public class CozyBillboards {
     private static BlockBehaviour.Properties billboardProps() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
-                .strength(1.0F)
+                .strength(1.5F)
                 .sound(SoundType.WOOD)
-                .noOcclusion()
                 .ignitedByLava()
                 .lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 12 : 0);
     }
@@ -75,9 +74,8 @@ public class CozyBillboards {
     public static final DeferredBlock<ScreenPanelBlock> LED_SCREEN = BLOCKS.register("led_screen",
             () -> new ScreenPanelBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
-                    .strength(1.5F)
+                    .strength(2.0F)
                     .sound(SoundType.METAL)
-                    .noOcclusion()
                     .lightLevel(s -> s.getValue(ScreenPanelBlock.CHANNEL) > 0 ? 11 : 0)));
 
     static {

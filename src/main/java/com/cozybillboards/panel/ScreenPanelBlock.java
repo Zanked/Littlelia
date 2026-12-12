@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * An LED screen panel. Right-click: the whole screen switches to the next ad (sneak + right-click: previous).
+ * An LED screen block. Right-click: the whole screen switches to the next ad (sneak + right-click: previous).
  * Channel 0 is "off".
  */
 public class ScreenPanelBlock extends PanelBlock {
@@ -25,7 +25,7 @@ public class ScreenPanelBlock extends PanelBlock {
     public static final MapCodec<ScreenPanelBlock> CODEC = simpleCodec(ScreenPanelBlock::new);
 
     public ScreenPanelBlock(Properties properties) {
-        super(properties, 3);
+        super(properties, 16);
         registerDefaultState(defaultBlockState().setValue(CHANNEL, 0));
     }
 

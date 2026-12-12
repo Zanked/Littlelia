@@ -1,27 +1,27 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "building",
-  "pattern": [
-    "SPS",
-    "BMB",
-    "SPS"
-  ],
-  "key": {
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "B": {
-      "item": "minecraft:sweet_berries"
-    },
-    "M": {
-      "item": "minecraft:milk_bucket"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SPS",
+  "BMB",
+  "SPS"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
   },
-  "result": {
-    "id": "cozybillboards:strawberry_milk_billboard",
-    "count": 1
+  "P": {
+   "item": "minecraft:paper"
+  },
+  "B": {
+   "item": "minecraft:sweet_berries"
+  },
+  "M": {
+   "item": "minecraft:milk_bucket"
   }
+ },
+ "result": {
+  "id": "cozybillboards:strawberry_milk_billboard",
+  "count": 6
+ }
 }

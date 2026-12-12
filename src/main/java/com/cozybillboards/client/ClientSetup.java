@@ -12,7 +12,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(CozyBillboards.SCREEN_BE.get(), ScreenRenderer::new);
+        event.registerBlockEntityRenderer(CozyBillboards.PANEL_BE.get(), PanelRenderer::new);
     }
 
     private ClientSetup() {

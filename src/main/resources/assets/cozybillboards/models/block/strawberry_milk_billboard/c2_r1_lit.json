@@ -1,7 +1,0 @@
-{
-  "parent": "cozybillboards:block/billboard_panel_lit",
-  "textures": {
-    "front": "cozybillboards:block/strawberry_milk_billboard/c2_r1",
-    "side": "cozybillboards:block/billboard_frame"
-  }
-}

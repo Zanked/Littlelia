@@ -3,22 +3,24 @@ package com.cozybillboards;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.cozybillboards.block.Billboard3x2Block;
 import com.cozybillboards.block.NeonSignBlock;
-import com.cozybillboards.screen.ScreenBlock;
-import com.cozybillboards.screen.ScreenBlockEntity;
+import com.cozybillboards.panel.Ads;
+import com.cozybillboards.panel.BillboardPanelBlock;
+import com.cozybillboards.panel.PanelBlock;
+import com.cozybillboards.panel.PanelBlockEntity;
+import com.cozybillboards.panel.ScreenPanelBlock;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -45,7 +47,10 @@ public class CozyBillboards {
         return item;
     }
 
-    // ------------------------------------------------------------------ billboards
+    // ------------------------------------------------------------------ panels (billboards and LED screens)
+
+    /** Every panel block; they share one block entity type. */
+    private static final List<DeferredBlock<? extends PanelBlock>> PANELS = new ArrayList<>();
 
     private static BlockBehaviour.Properties billboardProps() {
         return BlockBehaviour.Properties.of()
@@ -54,30 +59,36 @@ public class CozyBillboards {
                 .sound(SoundType.WOOD)
                 .noOcclusion()
                 .ignitedByLava()
-                .lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 12 : 0)
-                .pushReaction(PushReaction.BLOCK); // pistons must not tear a board apart
+                .lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 12 : 0);
     }
 
-    public static final DeferredBlock<Billboard3x2Block> STRAWBERRY_MILK_BILLBOARD =
-            BLOCKS.register("strawberry_milk_billboard", () -> new Billboard3x2Block(billboardProps()));
-    public static final DeferredItem<BlockItem> STRAWBERRY_MILK_BILLBOARD_ITEM =
-            item("strawberry_milk_billboard", STRAWBERRY_MILK_BILLBOARD);
+    private static DeferredBlock<BillboardPanelBlock> billboard(String name, Ads.Ad picture) {
+        DeferredBlock<BillboardPanelBlock> block = BLOCKS.register(name, () -> new BillboardPanelBlock(billboardProps(), picture));
+        PANELS.add(block);
+        item(name, block);
+        return block;
+    }
 
-    // ------------------------------------------------------------------ LED screens
+    public static final DeferredBlock<BillboardPanelBlock> STRAWBERRY_MILK_BILLBOARD =
+            billboard("strawberry_milk_billboard", Ads.STRAWBERRY_MILK);
 
-    public static final DeferredBlock<ScreenBlock> LED_SCREEN = BLOCKS.register("led_screen",
-            () -> new ScreenBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<ScreenPanelBlock> LED_SCREEN = BLOCKS.register("led_screen",
+            () -> new ScreenPanelBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(1.5F)
                     .sound(SoundType.METAL)
                     .noOcclusion()
-                    .lightLevel(s -> s.getValue(ScreenBlock.CHANNEL) > 0 ? 11 : 0)));
-    public static final DeferredItem<BlockItem> LED_SCREEN_ITEM = item("led_screen", LED_SCREEN);
+                    .lightLevel(s -> s.getValue(ScreenPanelBlock.CHANNEL) > 0 ? 11 : 0)));
+
+    static {
+        PANELS.add(LED_SCREEN);
+        item("led_screen", LED_SCREEN);
+    }
 
     @SuppressWarnings("DataFlowIssue")
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScreenBlockEntity>> SCREEN_BE =
-            BLOCK_ENTITIES.register("led_screen",
-                    () -> BlockEntityType.Builder.of(ScreenBlockEntity::new, LED_SCREEN.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PanelBlockEntity>> PANEL_BE =
+            BLOCK_ENTITIES.register("panel", () -> BlockEntityType.Builder.of(PanelBlockEntity::new,
+                    PANELS.stream().map(d -> (Block) d.get()).toArray(Block[]::new)).build(null));
 
     // ------------------------------------------------------------------ neon signs
 
@@ -104,7 +115,7 @@ public class CozyBillboards {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.cozybillboards"))
-                    .icon(() -> new ItemStack(STRAWBERRY_MILK_BILLBOARD_ITEM.get()))
+                    .icon(() -> new ItemStack(STRAWBERRY_MILK_BILLBOARD.get()))
                     .displayItems((params, output) -> TAB_ITEMS.forEach(i -> output.accept(i.get())))
                     .build());
 

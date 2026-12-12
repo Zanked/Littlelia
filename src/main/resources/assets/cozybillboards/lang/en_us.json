@@ -1,11 +1,11 @@
 {
-  "block.cozybillboards.strawberry_milk_billboard": "Strawberry Milk Billboard",
-  "itemGroup.cozybillboards": "Cozy Billboards",
-  "tooltip.cozybillboards.size": "%s×%s billboard · right-click to light up",
-  "block.cozybillboards.neon_open": "“Open” Neon Sign",
-  "block.cozybillboards.neon_cafe": "“Café” Neon Sign",
-  "block.cozybillboards.neon_heart": "Heart Neon Sign",
-  "block.cozybillboards.neon_star": "Star Neon Sign",
-  "block.cozybillboards.neon_coffee": "Coffee Cup Neon Sign",
-  "block.cozybillboards.led_screen": "LED Screen"
+ "block.cozybillboards.strawberry_milk_billboard": "Strawberry Milk Billboard Panel",
+ "itemGroup.cozybillboards": "Cozy Billboards",
+ "block.cozybillboards.neon_open": "“Open” Neon Sign",
+ "block.cozybillboards.neon_cafe": "“Café” Neon Sign",
+ "block.cozybillboards.neon_heart": "Heart Neon Sign",
+ "block.cozybillboards.neon_star": "Star Neon Sign",
+ "block.cozybillboards.neon_coffee": "Coffee Cup Neon Sign",
+ "block.cozybillboards.led_screen": "LED Screen Panel",
+ "tooltip.cozybillboards.panel": "Place panels side by side: they join into one board · click a panel with a panel to extend it"
 }

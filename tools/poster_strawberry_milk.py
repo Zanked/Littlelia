@@ -203,6 +203,7 @@ rng = np.random.default_rng(5)
 a += rng.normal(0, 2.4, a.shape[:2])[..., None]
 a = np.clip(a, 0, 255)
 
+NOFRAME = '--noframe' in sys.argv
 # ------------------------------------------------------------------ frame (dark wood + gold lip), drawn at final res
 h_, w_ = a.shape[:2]
 FR = 4
@@ -211,7 +212,7 @@ gold = [np.array(x, np.float32) for x in ([142, 106, 48], [196, 158, 84], [234, 
 for y in range(h_):
     for x in range(w_):
         e = min(x, y, w_ - 1 - x, h_ - 1 - y)
-        if e >= FR: continue
+        if NOFRAME or e >= FR: continue
         lit = (x < FR or y < FR) and not (w_ - 1 - x < FR or h_ - 1 - y < FR)
         if e == FR - 1:
             col = gold[2] if lit else gold[0]
@@ -222,8 +223,8 @@ for y in range(h_):
             col = col * (0.92 + 0.08 * math.sin(x * 0.9 + y * 0.35))
         a[y, x] = np.clip(col + rng.normal(0, 3), 0, 255)
 # inner shadow on the picture
-for i in range(2):
+for i in range(0 if NOFRAME else 2):
     s_ = 0.85 + i * 0.07
     a[FR + i, FR:w_ - FR] *= s_; a[FR:h_ - FR, FR + i] *= s_
 
-Image.fromarray(a.astype(np.uint8), 'RGB').convert('RGBA').save(sys.argv[1] if len(sys.argv) > 1 else 'poster2.png')
+Image.fromarray(a.astype(np.uint8), 'RGB').convert('RGBA').save(sys.argv[1] if len(sys.argv) > 1 else 'poster2.png')  # add --noframe for the panel version

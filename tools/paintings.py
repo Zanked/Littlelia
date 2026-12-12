@@ -95,58 +95,118 @@ class P:
         return Image.fromarray(a, 'RGB')
 
 # ============================================================================ post-processing & frames
-def finish(img, w, h, warm=0.06, grain=2.6, seed=0):
+GRADES = {
+    # how a picture has aged: warm varnish for old masters, a little faded ink for posters, a light touch for modern prints
+    'old':    dict(blur=0.45, desat=0.14, lift=8, contrast=0.97, tone=0.12, sepia=(255, 214, 150), grain=2.8, vignette=0.22, texture='canvas'),
+    'print':  dict(blur=0.40, desat=0.14, lift=12, contrast=0.95, tone=0.10, sepia=(255, 226, 180), grain=2.6, vignette=0.16, texture='paper'),
+    'modern': dict(blur=0.35, desat=0.08, lift=6, contrast=1.0, tone=0.06, sepia=(255, 232, 196), grain=2.2, vignette=0.10, texture='canvas'),
+}
+
+def finish(img, w, h, grade, seed=0):
+    g = GRADES[grade]
+    rng = np.random.default_rng(seed)
+    big = np.asarray(img).astype(np.float32)
+    H_, W_ = big.shape[:2]
+    # soft light from the upper left, a little shadow at the lower right
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    light = 1.06 - 0.16 * ((xx / W_) * 0.6 + (yy / H_) * 0.4)
+    big *= light[..., None]
+    img = Image.fromarray(np.clip(big, 0, 255).astype(np.uint8))
+    from PIL import ImageFilter
+    img = img.filter(ImageFilter.GaussianBlur(g['blur'] * S))          # painterly softness, no vector edges
     img = img.resize((w * PX, h * PX), Image.LANCZOS)
     a = np.asarray(img).astype(np.float32)
-    a = a * (1 - warm) + np.array([255, 228, 190], np.float32) * warm      # warm print tone
-    a += np.random.default_rng(seed).normal(0, grain, a.shape[:2])[..., None]
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    a = a * (1 - g['desat']) + lum[..., None] * g['desat']              # muted colours
+    a = (a - 128) * g['contrast'] + 128                                 # softer contrast
+    a = a * (1 - g['lift'] / 255) + g['lift']                           # faded blacks
+    sep = (lum[..., None] / 255) * np.array(g['sepia'], np.float32)
+    a = a * (1 - g['tone']) + sep * g['tone']                           # warm, aged tone
+    h_, w_ = a.shape[:2]
+    yy, xx = np.mgrid[0:h_, 0:w_]
+    if g['texture'] == 'canvas':                                        # fine canvas weave
+        a *= (1 + 0.015 * (((xx + yy) % 2) * 2 - 1))[..., None]
+    else:                                                               # paper fibres
+        a *= (1 + 0.03 * rng.normal(0, 1, (h_, w_)).clip(-2, 2) * (rng.random((h_, w_)) < 0.15))[..., None]
+    v = ((xx - w_ / 2) / (w_ / 2)) ** 2 + ((yy - h_ / 2) / (h_ / 2)) ** 2
+    a *= (1 - np.clip(v - 0.35, 0, 1.2) * g['vignette'])[..., None]
+    a += rng.normal(0, g['grain'], (h_, w_))[..., None]
     return np.clip(a, 0, 255)
 
 FRAMES = {
-    # name: list of (colour lit side, colour shaded side) from the outside in
-    'gold':  [('5a3e16', '3a2810'), ('f3d98c', 'b38a3a'), ('d4aa52', '9c7430'), ('8a6526', '6a4c1c')],
-    'oak':   [('8a6a48', '6e5236'), ('d9bb92', 'b89670'), ('c4a27a', 'a2825e')],
-    'walnut': [('2a1a10', '1e130b'), ('7a5236', '5a3a24'), ('5e3c26', '432a1a')],
-    'black': [('0a0a0c', '0a0a0c'), ('4a4a52', '26262c'), ('1a1a1f', '141418')],
-    'white': [('b8b0a4', '9c9488'), ('ffffff', 'e8e2d8'), ('f4efe6', 'ddd6ca')],
-    'canvas': [('00000000', '00000000')],   # gallery-wrapped canvas: only a soft edge shadow
-    'paper': [],                            # poster pinned to the wall: paper edge and a pin
+    # rings from the outside in: (lit colour, shaded colour)
+    'gold':   [('3a2810', '2a1c0a'), ('b8913f', '7a5a22'), ('f6dc90', 'c89a48'), ('d8b05a', '9c7430'), ('a07a30', '74561e'), ('5a4018', '3e2c10')],
+    'oak':    [('6e5236', '563e28'), ('d9bb92', 'b39270'), ('c8a67e', 'a2825e'), ('8a6a48', '6e5236')],
+    'walnut': [('1e130b', '160d07'), ('7a5236', '553824'), ('5e3c26', '432a1a'), ('3a2416', '2a1a10')],
+    'black':  [('060608', '060608'), ('4a4a52', '24242a'), ('1e1e24', '16161a'), ('0e0e10', '0e0e10')],
+    'white':  [('a8a094', '8c8478'), ('ffffff', 'e6e0d6'), ('f2ede4', 'dcd5c8'), ('c8c0b2', 'b0a898')],
+    'oak_mat':  None,    # oak frame + white passe-partout, for small prints
+    'black_mat': None,   # black frame + white passe-partout
+    'canvas': None,      # gallery-wrapped canvas: only a soft edge
+    'paper': None,       # poster pinned to the wall
 }
+MATS = {'oak_mat': 'oak', 'black_mat': 'black'}
 
-def frame(a, kind, seed=0):
+def rings(a, rs, seed, beading=False):
     h, w = a.shape[:2]
     rng = np.random.default_rng(seed + 99)
-    if kind == 'canvas':
-        for i in range(2):
-            f = 0.78 + 0.1 * i
-            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f; a[:, w - 1 - i] *= f
-        return a
-    if kind == 'paper':
-        for i in range(2):
-            f = 0.86 + 0.07 * i
-            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f; a[:, w - 1 - i] *= f
-        # pin at the top middle
-        cx = w // 2
-        for dy in range(-1, 2):
-            for dx in range(-1, 2):
-                if abs(dx) + abs(dy) < 2: a[3 + dy, cx + dx] = [196, 52, 58]
-        a[2, cx - 1 + 1] = [250, 150, 150]; a[5, cx + 1] = a[5, cx + 1] * 0.7
-        return a
-    rings = FRAMES[kind]
+    n = len(rs)
     for y in range(h):
         for x in range(w):
             e = min(x, y, w - 1 - x, h - 1 - y)
-            if e >= len(rings): continue
-            lit = (x <= e or y <= e) and not (w - 1 - x < e or h - 1 - y < e)
+            if e >= n: continue
             lit = (y == e or x == e) and not (x == w - 1 - e or y == h - 1 - e)
-            col = np.array(rgb(rings[e][0 if lit else 1])[:3]) * 255
-            if kind == 'gold' and e == 1 and ((x + y) % 4 == 0):   # baroque beading
-                col = col * 1.12
-            a[y, x] = np.clip(col + rng.normal(0, 3, 3), 0, 255)
-    n = len(rings)   # inner shadow on the picture
-    for i in range(2):
-        f = 0.8 + 0.1 * i
-        a[n + i, n:w - n] *= f; a[n:h - n, n + i] *= f
+            col = np.array(rgb(rs[e][0 if lit else 1])[:3]) * 255
+            if beading and e == 2 and (x + y) % 3 == 0: col = col * 1.15        # baroque beads
+            if beading and e == 3 and (x * 7 + y * 3) % 5 == 0: col = col * 0.8  # carved shadows
+            a[y, x] = np.clip(col + rng.normal(0, 3.5, 3), 0, 255)
+    return n
+
+def inner_shadow(a, n, depth=3, strength=0.42):
+    h, w = a.shape[:2]
+    for i in range(depth):
+        f = 1 - strength * (1 - i / depth)
+        a[n + i, n:w - n] *= f; a[n:h - n, n + i] *= f                  # light from the upper left:
+        a[h - 1 - n - i, n:w - n] *= 1 - (1 - f) * 0.35                  # strong shadow under the top and left
+        a[n:h - n, w - 1 - n - i] *= 1 - (1 - f) * 0.35                  # edges, a faint one on the others
+
+def frame(a, kind, seed=0):
+    h, w = a.shape[:2]
+    if kind == 'canvas':
+        for i in range(2):
+            f = 0.72 + 0.12 * i
+            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f * 0.9; a[:, w - 1 - i] *= f * 0.9
+        return a
+    if kind == 'paper':
+        rng = np.random.default_rng(seed)
+        for i in range(2):
+            f = 0.84 + 0.08 * i
+            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f; a[:, w - 1 - i] *= f
+        for x in range(w):                      # slightly ragged, curled lower corners
+            if rng.random() < 0.3: a[h - 1, x] *= 0.8
+        a[h - 3:, :3] *= 0.85; a[h - 3:, w - 3:] *= 0.85
+        cx = w // 2                             # brass pin with a little shadow
+        for dy in range(-1, 3):
+            for dx in range(-1, 3):
+                if 0 <= 3 + dy < h and abs(dx - 0.5) + abs(dy - 0.5) < 2.2: a[3 + dy, cx + dx] *= 0.75
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                if abs(dx) + abs(dy) < 2: a[3 + dy, cx + dx] = [178, 52, 58]
+        a[2, cx] = [236, 140, 140]
+        return a
+    if kind in MATS:
+        n = rings(a, FRAMES[MATS[kind]], seed)
+        m = max(3, min(h, w) // 10)             # passe-partout
+        mat = np.array([242, 236, 224], np.float32)
+        rng = np.random.default_rng(seed)
+        for y in range(n, h - n):
+            for x in range(n, w - n):
+                if min(x, y, w - 1 - x, h - 1 - y) < n + m: a[y, x] = mat + rng.normal(0, 2, 3)
+        inner_shadow(a, n, 2, 0.25)
+        inner_shadow(a, n + m, 1, 0.3)          # bevelled mat edge
+        return a
+    n = rings(a, FRAMES[kind], seed, beading=(kind == 'gold'))
+    inner_shadow(a, n)
     return a
 
 # ============================================================================ the paintings
@@ -616,8 +676,8 @@ PAINTINGS = [
     ('line_apple', 1, 2, 'oak', 'Apple, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'apple')),
     ('line_lemon', 1, 2, 'oak', 'Lemons, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'lemon')),
     ('line_strawberry', 1, 2, 'oak', 'Strawberries, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'strawberry')),
-    ('bauhaus', 2, 2, 'white', 'Composition No. 7', 'Studio Form', bauhaus),
-    ('sunset', 1, 1, 'white', 'Sunset', 'Studio Form', sunset_minimal),
+    ('bauhaus', 2, 2, 'oak_mat', 'Composition No. 7', 'Studio Form', bauhaus),
+    ('sunset', 1, 1, 'black_mat', 'Sunset', 'Studio Form', sunset_minimal),
     ('arthouse', 3, 3, 'black', 'Noise of the City', 'Rue Kino', abstract_arthouse),
     ('mountain_lake', 3, 2, 'walnut', 'Mountain Lake', 'Old Pine', mountain_lake),
     ('cherry_scroll', 1, 3, 'canvas', 'Cherry Blossom Scroll', 'Haru', cherry_scroll),
@@ -640,7 +700,8 @@ def render(entry, seed):
     pid, w, h, fr, title, author, fn = entry
     p = P(w, h)
     fn(p, random.Random(seed))
-    a = finish(p.image(), w, h, seed=seed)
+    grade = 'print' if fr == 'paper' else ('old' if fr in ('gold', 'walnut') else 'modern')
+    a = finish(p.image(), w, h, grade, seed=seed)
     a = frame(a, fr, seed)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
 

@@ -1,5 +1,5 @@
 """Animated LED-screen ads for invented brands.
-Each ad: 4 frames of 256x128 stacked vertically (256x512 png). Usage: python3 screen_ads.py OUT_DIR"""
+Each ad: 4 frames of 128x64 stacked vertically (128x256 png). Usage: python3 screen_ads.py OUT_DIR"""
 import math, os, random, sys
 import cairocffi as cairo
 import numpy as np
@@ -9,6 +9,7 @@ S = 3
 FW, FH = 256, 128
 W, H = FW * S, FH * S
 FRAMES = 4
+OUT_W, OUT_H = 128, 64   # 32 px per block on a 4x2 screen
 
 def rgb(h, a=1.0):
     h = h.lstrip('#'); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
@@ -215,7 +216,7 @@ def render(fn):
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         c = cairo.Context(surf); fn(c, f); surf.flush()
         a = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4)[:, :, [2, 1, 0]].copy()
-        im = Image.fromarray(a, 'RGB').resize((FW, FH), Image.LANCZOS)
+        im = Image.fromarray(a, 'RGB').resize((OUT_W, OUT_H), Image.LANCZOS)
         arr = np.asarray(im).astype(np.float32)
         arr += np.random.default_rng(f).normal(0, 2.0, arr.shape[:2])[..., None]   # faint screen noise
         frames.append(np.clip(arr, 0, 255).astype(np.uint8))

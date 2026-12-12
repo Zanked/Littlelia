@@ -22,14 +22,14 @@ To test in a dev client: `./gradlew runClient`.
 - Recipe: stick / paper / stick, sweet berries / milk bucket / sweet berries, stick / paper / stick.
 
 ## Adding a new billboard
-1. Draw a picture of 192×128 px (3×2 blocks at 64 px per block, like MiniaTuria paintings).
+1. Draw a picture of 96×64 px (3×2 blocks at 32 px per block, like MiniaTuria blocks).
 2. Cut it into tiles `c{col}_r{row}.png` (col 0 = left, row 0 = bottom) in `textures/block/<name>/`.
 3. Copy the strawberry milk models/blockstate/lang/loot/recipe files, renaming them.
 4. Register another `Billboard3x2Block` in `CozyBillboards.java`.
 For other sizes, copy `Billboard3x2Block` and change the ranges of `COL` and `ROW`.
 
 ## Adding a screen ad
-Add a 256×(128·frames) png to `textures/screen/` (frames stacked vertically) and a line in `ScreenAds.java`;
+Add a 128×(64·frames) png to `textures/screen/` (frames stacked vertically) and a line in `ScreenAds.java`;
 raise `ScreenAds.COUNT`. `tools/screen_ads.py` renders the current ads.
 
 All art in this mod is original; all brands are invented.

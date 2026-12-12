@@ -1,4 +1,4 @@
-"""Neon sign textures (64x64, transparent). Usage: python3 neon.py OUT_DIR
+"""Neon sign textures (32x32, transparent). Usage: python3 neon.py OUT_DIR
 Each design gives <name>.png (lit, with glow) and <name>_off.png (glass tubes, no glow)."""
 import math, os, sys
 import cairocffi as cairo
@@ -71,7 +71,7 @@ DESIGNS = {
 def render(name, spec, colour, lit, out):
     (fn, filled) = spec
     col = hexf(colour)
-    tube_w = 3.2 * S
+    tube_w = 5.0 * S
     layers = []
 
     # glow (lit only): wide soft stroke, blurred
@@ -107,7 +107,7 @@ def render(name, spec, colour, lit, out):
 
     img = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     for l in layers: img = Image.alpha_composite(img, l)
-    img = img.resize((64, 64), Image.LANCZOS)
+    img = img.resize((32, 32), Image.LANCZOS)
     img.save(os.path.join(out, name + ('' if lit else '_off') + '.png'))
 
 if __name__ == '__main__':

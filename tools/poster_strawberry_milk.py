@@ -1,4 +1,4 @@
-"""Strawberry Milk billboard, painterly style. Rendered at 4x with cairo, downsampled to 192x128 (64 px per block)."""
+"""Strawberry Milk billboard, painterly style. Rendered at 4x with cairo, downsampled to 96x64 (32 px per block)."""
 import math, random, sys
 import cairocffi as cairo
 import numpy as np
@@ -188,8 +188,8 @@ text_center("Fresh every morning", "Crimson Text", 36, tc, 340, rgb('8a4a4f'), s
 surf.flush()
 buf = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4)
 img = Image.fromarray(buf[:, :, [2, 1, 0, 3]].copy(), 'RGBA').convert('RGB')
-img = img.filter(ImageFilter.GaussianBlur(1.2))
-img = img.resize((W // S, H // S), Image.LANCZOS)
+img = img.filter(ImageFilter.GaussianBlur(2.0))
+img = img.resize((W // (2 * S), H // (2 * S)), Image.LANCZOS)   # 96x64: 32 px per block
 a = np.asarray(img).astype(np.float32)
 # warm, slightly faded print
 a = a * 0.92 + np.array([18, 10, 2], np.float32)
@@ -200,12 +200,12 @@ v = ((xx - a.shape[1] / 2) / (a.shape[1] / 2)) ** 2 + ((yy - a.shape[0] / 2) / (
 a *= (1 - np.clip(v - 0.55, 0, 1) * 0.18)[..., None] * np.array([1, .97, .94])
 # grain
 rng = np.random.default_rng(5)
-a += rng.normal(0, 3.2, a.shape[:2])[..., None]
+a += rng.normal(0, 2.4, a.shape[:2])[..., None]
 a = np.clip(a, 0, 255)
 
 # ------------------------------------------------------------------ frame (dark wood + gold lip), drawn at final res
 h_, w_ = a.shape[:2]
-FR = 6
+FR = 4
 wood = [np.array(x, np.float32) for x in ([52, 30, 20], [78, 48, 30], [104, 68, 42], [126, 86, 54])]
 gold = [np.array(x, np.float32) for x in ([142, 106, 48], [196, 158, 84], [234, 206, 140])]
 for y in range(h_):
@@ -222,8 +222,8 @@ for y in range(h_):
             col = col * (0.92 + 0.08 * math.sin(x * 0.9 + y * 0.35))
         a[y, x] = np.clip(col + rng.normal(0, 3), 0, 255)
 # inner shadow on the picture
-for i in range(3):
-    s_ = 0.82 + i * 0.06
+for i in range(2):
+    s_ = 0.85 + i * 0.07
     a[FR + i, FR:w_ - FR] *= s_; a[FR:h_ - FR, FR + i] *= s_
 
 Image.fromarray(a.astype(np.uint8), 'RGB').convert('RGBA').save(sys.argv[1] if len(sys.argv) > 1 else 'poster2.png')

@@ -1,5 +1,11 @@
 {
   "block.cozybillboards.strawberry_milk_billboard": "Strawberry Milk Billboard",
   "itemGroup.cozybillboards": "Cozy Billboards",
-  "tooltip.cozybillboards.size": "%s\u00d7%s billboard \u00b7 place on a wall"
+  "tooltip.cozybillboards.size": "%s×%s billboard · right-click to light up",
+  "block.cozybillboards.neon_open": "“Open” Neon Sign",
+  "block.cozybillboards.neon_cafe": "“Café” Neon Sign",
+  "block.cozybillboards.neon_heart": "Heart Neon Sign",
+  "block.cozybillboards.neon_star": "Star Neon Sign",
+  "block.cozybillboards.neon_coffee": "Coffee Cup Neon Sign",
+  "block.cozybillboards.led_screen": "LED Screen"
 }

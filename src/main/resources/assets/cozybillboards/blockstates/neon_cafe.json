@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=true": {
+      "model": "cozybillboards:block/neon_cafe"
+    },
+    "facing=north,lit=false": {
+      "model": "cozybillboards:block/neon_cafe_off"
+    },
+    "facing=east,lit=true": {
+      "model": "cozybillboards:block/neon_cafe",
+      "y": 90
+    },
+    "facing=east,lit=false": {
+      "model": "cozybillboards:block/neon_cafe_off",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "cozybillboards:block/neon_cafe",
+      "y": 180
+    },
+    "facing=south,lit=false": {
+      "model": "cozybillboards:block/neon_cafe_off",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "cozybillboards:block/neon_cafe",
+      "y": 270
+    },
+    "facing=west,lit=false": {
+      "model": "cozybillboards:block/neon_cafe_off",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "cozybillboards:block/led_screen"
+    },
+    "facing=east": {
+      "model": "cozybillboards:block/led_screen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "cozybillboards:block/led_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "cozybillboards:block/led_screen",
+      "y": 270
+    }
+  }
+}

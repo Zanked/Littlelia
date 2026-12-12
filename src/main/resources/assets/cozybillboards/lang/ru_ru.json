@@ -1,5 +1,11 @@
 {
-  "block.cozybillboards.strawberry_milk_billboard": "\u0420\u0435\u043a\u043b\u0430\u043c\u043d\u044b\u0439 \u0449\u0438\u0442 \u00ab\u041a\u043b\u0443\u0431\u043d\u0438\u0447\u043d\u043e\u0435 \u043c\u043e\u043b\u043e\u043a\u043e\u00bb",
+  "block.cozybillboards.strawberry_milk_billboard": "Рекламный щит «Клубничное молоко»",
   "itemGroup.cozybillboards": "Cozy Billboards",
-  "tooltip.cozybillboards.size": "\u0429\u0438\u0442 %s\u00d7%s \u00b7 \u0441\u0442\u0430\u0432\u0438\u0442\u0441\u044f \u043d\u0430 \u0441\u0442\u0435\u043d\u0443"
+  "tooltip.cozybillboards.size": "Щит %s×%s · ПКМ — подсветка",
+  "block.cozybillboards.neon_open": "Неоновая вывеска «Open»",
+  "block.cozybillboards.neon_cafe": "Неоновая вывеска «Café»",
+  "block.cozybillboards.neon_heart": "Неоновое сердце",
+  "block.cozybillboards.neon_star": "Неоновая звезда",
+  "block.cozybillboards.neon_coffee": "Неоновая чашка кофе",
+  "block.cozybillboards.led_screen": "LED-экран"
 }

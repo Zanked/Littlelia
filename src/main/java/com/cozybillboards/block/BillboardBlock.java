@@ -8,7 +8,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -22,7 +26,10 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -31,9 +38,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * Every block stores which tile of the picture it is (COL from the viewer's left, ROW from the bottom).
  * The item places the whole board at once; breaking any tile removes the whole board.
+ * Right-click with an empty hand switches the backlight of the whole board on or off.
  * Subclasses only choose the size by providing the two properties.
  */
 public abstract class BillboardBlock extends HorizontalDirectionalBlock {
+
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     // Thin panel (2 px) pressed against the wall behind it.
     private static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 14, 16, 16, 16);
@@ -46,7 +56,8 @@ public abstract class BillboardBlock extends HorizontalDirectionalBlock {
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(colProperty(), 0)
-                .setValue(rowProperty(), 0));
+                .setValue(rowProperty(), 0)
+                .setValue(LIT, false));
     }
 
     /** Column of the tile, 0 = leftmost as seen by someone looking at the picture. */
@@ -65,7 +76,7 @@ public abstract class BillboardBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, colProperty(), rowProperty());
+        builder.add(FACING, colProperty(), rowProperty(), LIT);
     }
 
     // ---------------------------------------------------------------- geometry helpers
@@ -133,6 +144,26 @@ public abstract class BillboardBlock extends HorizontalDirectionalBlock {
                 level.setBlock(p, state.setValue(colProperty(), col).setValue(rowProperty(), row), Block.UPDATE_ALL);
             }
         }
+    }
+
+    // ---------------------------------------------------------------- backlight
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide) {
+            boolean lit = !state.getValue(LIT);
+            Direction facing = state.getValue(FACING);
+            BlockPos origin = originOf(pos, state);
+            for (int row = 0; row < height(); row++) {
+                for (int col = 0; col < width(); col++) {
+                    BlockPos p = tilePos(origin, facing, col, row);
+                    BlockState s = level.getBlockState(p);
+                    if (s.is(this)) level.setBlock(p, s.setValue(LIT, lit), Block.UPDATE_ALL);
+                }
+            }
+            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, lit ? 0.8F : 0.6F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     // ---------------------------------------------------------------- staying together

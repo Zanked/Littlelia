@@ -14,10 +14,10 @@ def c(h):
 
 # profile from the board's outer edge inwards, 4 px (= 2 model units), per side
 STYLES = {
-    # painted cream molding with a gold lip, like MiniaTuria's white facade signs
+    # glossy black lacquer molding with a thin gold lip; seamless black block sides
     'led_screen': dict(
-        dark=c('6f5f52'), light=c('fffaf0'), mid=c('efe3cf'), shade=c('d6c4a8'),
-        gold=c('d9b45e'), gold_dark=c('a7843c'), side=c('eee2cd'), side_line=c('d2c1a5')),
+        dark=c('060608'), light=c('5a5a66'), mid=c('1d1d24'), shade=c('2b2b33'),
+        gold=c('d4ad55'), gold_dark=c('937232'), side=c('17171c'), side_line=None),
     # dark wood molding with a gold lip
     'billboard': dict(
         dark=c('2e1a10'), light=c('9a6a45'), mid=c('70472b'), shade=c('553420'),
@@ -27,6 +27,7 @@ STYLES = {
 def profile(st, side):
     lit = side in ('up', 'left')
     return [st['dark'], st['light'] if lit else st['shade'], st['mid'], st['gold'] if lit else st['gold_dark']]
+    # outer edge -> highlight (or shade) -> body -> gold lip next to the picture
 
 def noise(a, amt=3.0):
     return a + rng.normal(0, amt, a.shape[:2])[..., None]
@@ -46,19 +47,18 @@ def textures(name, st):
     save(noise(np.zeros((T, T, 3), np.float32) + st['shade'], 2.5), f'{A}/textures/block/{name}_frame_edge.png')
     if st['side'] is not None:   # painted block sides with soft panel lines
         s = np.zeros((T, T, 3), np.float32) + st['side']
-        y = np.arange(T)[:, None]; x = np.arange(T)[None, :]
-        s[(x == 0) | (x == T - 1) | (y == 0) | (y == T - 1)] = st['side_line']
-        s[(x % 16 == 15) & (y > 1) & (y < T - 2)] = (st['side'] + st['side_line']) / 2
-        save(noise(s, 2.0), f'{A}/textures/block/{name}_side.png')
+        streak = rng.normal(0, 2.2, (1, T))            # vertical brushed streaks: tile seamlessly
+        s += streak[..., None]
+        save(noise(s, 1.2), f'{A}/textures/block/{name}_side.png')
 
 def box(fr, to, face, edge):
     x0, y0, z0 = fr; x1, y1, z1 = to
     f = {"north": {"uv": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "texture": face},
          "south": {"uv": [x0, 16 - y1, x1, 16 - y0], "texture": edge},
-         "east": {"uv": [16 - z1, 16 - y1, 16 - z0, 16 - y0], "texture": edge},
-         "west": {"uv": [z0, 16 - y1, z1, 16 - y0], "texture": edge},
-         "up": {"uv": [x0, z0, x1, z1], "texture": edge},
-         "down": {"uv": [x0, 16 - z1, x1, 16 - z0], "texture": edge}}
+         "east": {"uv": [0, 16 - y1, z1 - z0, 16 - y0], "texture": edge},
+         "west": {"uv": [0, 16 - y1, z1 - z0, 16 - y0], "texture": edge},
+         "up": {"uv": [x0, 0, x1, z1 - z0], "texture": edge},
+         "down": {"uv": [x0, 0, x1, z1 - z0], "texture": edge}}
     return {"from": fr, "to": to, "faces": f}
 
 def models(name, width=2.0, proud=1.0):

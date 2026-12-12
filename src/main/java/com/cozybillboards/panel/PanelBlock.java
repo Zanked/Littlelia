@@ -165,15 +165,17 @@ public abstract class PanelBlock extends HorizontalDirectionalBlock implements E
         return s.is(this) ? connected(s, level, pos) : s;
     }
 
-    /** Click a panel with a panel of the same kind: the new one goes next to it, on the side you clicked nearest. */
+    /** Click the board's front with the same block: the new one goes next to it, on the side you clicked nearest. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof BlockItem bi) || bi.getBlock() != this) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
+        // Only an empty hand switches the board (useWithoutItem). With anything in hand the item is used as usual,
+        // so blocks can be placed against the board without changing its picture.
+        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         Direction f = state.getValue(FACING);
-        if (hit.getDirection() != f) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!(stack.getItem() instanceof BlockItem bi) || bi.getBlock() != this || hit.getDirection() != f) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
         Direction right = toRight(f);
         Vec3 at = hit.getLocation().subtract(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         double du = at.x * right.getStepX() + at.z * right.getStepZ();

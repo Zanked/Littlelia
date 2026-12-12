@@ -22,16 +22,26 @@ public final class Ads {
     }
 
     public static final Ad STRAWBERRY_MILK = new Ad("strawberry_milk", 1, 1, 1.5F);
+    public static final Ad PIXEL_PIZZA = new Ad("pixel_pizza", 1, 1, 3F / 2F);
+    public static final Ad GOLDEN_CARROT_JUICE = new Ad("golden_carrot_juice", 1, 1, 3F / 2F);
+    public static final Ad CLOUD_NINE = new Ad("cloud_nine", 1, 1, 4F / 2F);
+    public static final Ad MOCHI_CAT_FOOD = new Ad("mochi_cat_food", 1, 1, 2F / 2F);
+    public static final Ad DIAMOND_DENTIST = new Ad("diamond_dentist", 1, 1, 3F / 2F);
+    public static final Ad BEES_KNEES = new Ad("bees_knees", 1, 1, 2F / 3F);
 
     /** What LED screens can play: channel N shows SCREEN.get(N). */
     public static final List<Ad> SCREEN = List.of(
             new Ad("fizzberry_soda", 4, 6, 2.0F),
             new Ad("moonlit_theater", 4, 5, 2.0F),
             new Ad("cafe_lumiere", 4, 8, 2.0F),
-            new Ad("welcome_littlelia", 4, 7, 2.0F));
+            new Ad("welcome_littlelia", 4, 7, 2.0F),
+            new Ad("retro_arcade", 4, 5, 2.0F),
+            new Ad("cloud_nine_flight", 4, 7, 2.0F),
+            new Ad("littlelia_news", 4, 6, 2.0F),
+            new Ad("pizza_pull", 4, 6, 2.0F));
 
     /** Must equal SCREEN.size(). */
-    public static final int SCREEN_COUNT = 4;
+    public static final int SCREEN_COUNT = 8;
 
     private Ads() {
     }

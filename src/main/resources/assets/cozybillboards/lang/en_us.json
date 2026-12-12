@@ -69,5 +69,11 @@
  "painting.cozybillboards.chalk_menu.title": "Today’s Menu",
  "painting.cozybillboards.chalk_menu.author": "Café Lumière",
  "painting.cozybillboards.city_map.title": "Map of Littlelia",
- "painting.cozybillboards.city_map.author": "Littlelia Survey"
+ "painting.cozybillboards.city_map.author": "Littlelia Survey",
+ "block.cozybillboards.pixel_pizza_billboard": "Pixel Pizza Billboard",
+ "block.cozybillboards.golden_carrot_juice_billboard": "Golden Carrot Juice Billboard",
+ "block.cozybillboards.cloud_nine_billboard": "Cloud Nine Airlines Billboard",
+ "block.cozybillboards.mochi_cat_food_billboard": "Mochi Cat Food Billboard",
+ "block.cozybillboards.diamond_dentist_billboard": "Diamond Dentist Billboard",
+ "block.cozybillboards.bees_knees_billboard": "Bee's Knees Honey Billboard"
 }

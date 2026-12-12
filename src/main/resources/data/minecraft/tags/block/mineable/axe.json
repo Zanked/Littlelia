@@ -1,6 +1,12 @@
 {
-  "replace": false,
-  "values": [
-    "cozybillboards:strawberry_milk_billboard"
-  ]
+ "replace": false,
+ "values": [
+  "cozybillboards:bees_knees_billboard",
+  "cozybillboards:cloud_nine_billboard",
+  "cozybillboards:diamond_dentist_billboard",
+  "cozybillboards:golden_carrot_juice_billboard",
+  "cozybillboards:mochi_cat_food_billboard",
+  "cozybillboards:pixel_pizza_billboard",
+  "cozybillboards:strawberry_milk_billboard"
+ ]
 }

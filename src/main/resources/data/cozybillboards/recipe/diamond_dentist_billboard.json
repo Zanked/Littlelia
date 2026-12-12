@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SPS",
+  "XPX",
+  "SPS"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "P": {
+   "item": "minecraft:paper"
+  },
+  "X": {
+   "item": "minecraft:white_dye"
+  }
+ },
+ "result": {
+  "id": "cozybillboards:diamond_dentist_billboard",
+  "count": 6
+ }
+}

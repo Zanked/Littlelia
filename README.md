@@ -18,6 +18,8 @@ round the outside. Clicking the front of a board with the same block adds one on
 
 - **Strawberry Milk Billboard**: wooden frame with a gold lip. Right-click lights the whole board up.
   Made for 3×2 (32 px per block). Recipe gives 6 blocks.
+- **More billboards**: Pixel Pizza 3×2, Golden Carrot Juice 3×2, Cloud Nine Airlines 4×2, Mochi Cat Food 2×2,
+  Diamond Dentist 3×2, Bee's Knees Honey 2×3 (`tools/ads_more.py`). Each recipe gives one full board.
 - **LED Screen**: right-click switches the whole screen to the next animated ad (sneak: previous);
  screens are always on. Ads: Fizzberry Soda, Moonlit Theater, Café Lumière, Welcome to Littlelia (4×2 = 32 px per block).
 - **Neon signs**: Open, Café, Heart, Star, Coffee Cup. Right-click switches them on/off.

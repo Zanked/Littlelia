@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SPS",
+  "XPX",
+  "SPS"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "P": {
+   "item": "minecraft:paper"
+  },
+  "X": {
+   "item": "minecraft:cod"
+  }
+ },
+ "result": {
+  "id": "cozybillboards:mochi_cat_food_billboard",
+  "count": 4
+ }
+}

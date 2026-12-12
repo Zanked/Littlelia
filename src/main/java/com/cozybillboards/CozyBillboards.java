@@ -74,6 +74,18 @@ public class CozyBillboards {
 
     public static final DeferredBlock<BillboardPanelBlock> STRAWBERRY_MILK_BILLBOARD =
             billboard("strawberry_milk_billboard", Ads.STRAWBERRY_MILK);
+    public static final DeferredBlock<BillboardPanelBlock> PIXEL_PIZZA_BILLBOARD =
+            billboard("pixel_pizza_billboard", Ads.PIXEL_PIZZA);
+    public static final DeferredBlock<BillboardPanelBlock> GOLDEN_CARROT_JUICE_BILLBOARD =
+            billboard("golden_carrot_juice_billboard", Ads.GOLDEN_CARROT_JUICE);
+    public static final DeferredBlock<BillboardPanelBlock> CLOUD_NINE_BILLBOARD =
+            billboard("cloud_nine_billboard", Ads.CLOUD_NINE);
+    public static final DeferredBlock<BillboardPanelBlock> MOCHI_CAT_FOOD_BILLBOARD =
+            billboard("mochi_cat_food_billboard", Ads.MOCHI_CAT_FOOD);
+    public static final DeferredBlock<BillboardPanelBlock> DIAMOND_DENTIST_BILLBOARD =
+            billboard("diamond_dentist_billboard", Ads.DIAMOND_DENTIST);
+    public static final DeferredBlock<BillboardPanelBlock> BEES_KNEES_BILLBOARD =
+            billboard("bees_knees_billboard", Ads.BEES_KNEES);
 
     public static final DeferredBlock<ScreenPanelBlock> LED_SCREEN = BLOCKS.register("led_screen",
             () -> new ScreenPanelBlock(BlockBehaviour.Properties.of()

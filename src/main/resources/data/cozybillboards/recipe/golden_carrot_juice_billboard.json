@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SPS",
+  "XPX",
+  "SPS"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "P": {
+   "item": "minecraft:paper"
+  },
+  "X": {
+   "item": "minecraft:golden_carrot"
+  }
+ },
+ "result": {
+  "id": "cozybillboards:golden_carrot_juice_billboard",
+  "count": 6
+ }
+}

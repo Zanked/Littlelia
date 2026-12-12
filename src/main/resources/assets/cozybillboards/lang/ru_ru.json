@@ -69,5 +69,11 @@
  "painting.cozybillboards.chalk_menu.title": "Today’s Menu",
  "painting.cozybillboards.chalk_menu.author": "Café Lumière",
  "painting.cozybillboards.city_map.title": "Map of Littlelia",
- "painting.cozybillboards.city_map.author": "Littlelia Survey"
+ "painting.cozybillboards.city_map.author": "Littlelia Survey",
+ "block.cozybillboards.pixel_pizza_billboard": "Щит «Pixel Pizza»",
+ "block.cozybillboards.golden_carrot_juice_billboard": "Щит «Golden Carrot Juice»",
+ "block.cozybillboards.cloud_nine_billboard": "Щит «Cloud Nine Airlines»",
+ "block.cozybillboards.mochi_cat_food_billboard": "Щит «Mochi Cat Food»",
+ "block.cozybillboards.diamond_dentist_billboard": "Щит «Diamond Dentist»",
+ "block.cozybillboards.bees_knees_billboard": "Щит «Bee’s Knees Honey»"
 }

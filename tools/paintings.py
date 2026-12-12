@@ -5,210 +5,8 @@ Run from the repo root:  python3 tools/paintings.py            (writes textures,
                          python3 tools/paintings.py --sheet X  (also writes a contact sheet png to X)
 """
 import json, math, os, random, sys
-import cairocffi as cairo
-import numpy as np
-from PIL import Image
-
-M = 'cozybillboards'
-PX = 32          # pixels per block in the final texture
-S = 6            # supersampling while drawing
-PI = math.pi
-
-# ============================================================================ helpers
-def rgb(h, a=1.0):
-    h = h.lstrip('#'); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
-
-def mixc(a, b, t):
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3)) + (1.0,)
-
-def jit(col, amt, r):
-    return tuple(max(0, min(1, col[i] + r.uniform(-amt, amt))) for i in range(3)) + (col[3] if len(col) > 3 else 1,)
-
-class P:
-    """Drawing context in canvas pixels; u(x) is a fraction of the width, v(y) of the height, k(n) final pixels."""
-    def __init__(self, w, h):
-        self.W, self.H = w * PX * S, h * PX * S
-        self.surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, self.W, self.H)
-        self.c = cairo.Context(self.surf)
-        self.c.set_line_cap(cairo.LINE_CAP_ROUND); self.c.set_line_join(cairo.LINE_JOIN_ROUND)
-    def u(self, x): return x * self.W
-    def v(self, y): return y * self.H
-    def k(self, n): return n * S
-
-    def fill(self, col):
-        c = self.c; c.rectangle(0, 0, self.W, self.H); self.src(col); c.fill()
-    def src(self, col):
-        if isinstance(col, cairo.Pattern): self.c.set_source(col)
-        else: self.c.set_source_rgba(*col)
-    def lin(self, x0, y0, x1, y1, stops):
-        g = cairo.LinearGradient(self.u(x0), self.v(y0), self.u(x1), self.v(y1))
-        for o, col in stops: g.add_color_stop_rgba(o, *col)
-        return g
-    def rad(self, x, y, r, stops):
-        g = cairo.RadialGradient(self.u(x), self.v(y), 0, self.u(x), self.v(y), self.u(r))
-        for o, col in stops: g.add_color_stop_rgba(o, *col)
-        return g
-    def ell(self, x, y, rx, ry, col, rot=0.0):
-        c = self.c; c.save(); c.translate(self.u(x), self.v(y)); c.rotate(rot); c.scale(self.u(rx), self.u(ry))
-        c.arc(0, 0, 1, 0, 2 * PI); c.restore(); self.src(col); c.fill()
-    def rect(self, x, y, w, h, col):
-        self.c.rectangle(self.u(x), self.v(y), self.u(w), self.v(h)); self.src(col); self.c.fill()
-    def poly(self, pts, col, close=True, width=None):
-        c = self.c
-        c.move_to(self.u(pts[0][0]), self.v(pts[0][1]))
-        for x, y in pts[1:]: c.line_to(self.u(x), self.v(y))
-        if close: c.close_path()
-        self.src(col)
-        if width: c.set_line_width(self.k(width)); c.stroke()
-        else: c.fill()
-    def curve(self, pts, col, width):
-        """Smooth line through points (Catmull-Rom)."""
-        c = self.c
-        P_ = [(self.u(x), self.v(y)) for x, y in pts]
-        c.move_to(*P_[0])
-        for i in range(len(P_) - 1):
-            p0 = P_[max(i - 1, 0)]; p1 = P_[i]; p2 = P_[i + 1]; p3 = P_[min(i + 2, len(P_) - 1)]
-            c.curve_to(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6,
-                       p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1])
-        self.src(col); c.set_line_width(self.k(width)); c.stroke()
-    def stroke_dab(self, x, y, ang, length, width, col):
-        c = self.c
-        dx, dy = math.cos(ang) * self.u(length) / 2, math.sin(ang) * self.u(length) / 2
-        c.move_to(self.u(x) - dx, self.v(y) - dy); c.line_to(self.u(x) + dx, self.v(y) + dy)
-        self.src(col); c.set_line_width(self.k(width)); c.stroke()
-    def text(self, txt, font, size, x, y, col, weight=cairo.FONT_WEIGHT_NORMAL, slant=cairo.FONT_SLANT_NORMAL,
-             spacing=0.0, maxw=None, anchor='c'):
-        c = self.c; c.select_font_face(font, slant, weight); size = self.k(size); c.set_font_size(size)
-        sp = self.k(spacing)
-        adv = [c.text_extents(ch)[4] for ch in txt]; tot = sum(adv) + sp * (len(txt) - 1)
-        if maxw and tot > self.u(maxw):
-            f = self.u(maxw) / tot; size *= f; sp *= f; c.set_font_size(size)
-            adv = [c.text_extents(ch)[4] for ch in txt]; tot = sum(adv) + sp * (len(txt) - 1)
-        X = self.u(x) - (tot / 2 if anchor == 'c' else 0)
-        for ch, a in zip(txt, adv):
-            c.move_to(X, self.v(y)); c.text_path(ch); X += a + sp
-        self.src(col); c.fill()
-
-    def image(self):
-        self.surf.flush()
-        a = np.frombuffer(self.surf.get_data(), np.uint8).reshape(self.H, self.W, 4)[:, :, [2, 1, 0]].copy()
-        return Image.fromarray(a, 'RGB')
-
-# ============================================================================ post-processing & frames
-GRADES = {
-    # how a picture has aged: warm varnish for old masters, a little faded ink for posters, a light touch for modern prints
-    'old':    dict(blur=0.45, desat=0.14, lift=8, contrast=0.97, tone=0.12, sepia=(255, 214, 150), grain=2.8, vignette=0.22, texture='canvas'),
-    'print':  dict(blur=0.40, desat=0.14, lift=12, contrast=0.95, tone=0.10, sepia=(255, 226, 180), grain=2.6, vignette=0.16, texture='paper'),
-    'modern': dict(blur=0.35, desat=0.08, lift=6, contrast=1.0, tone=0.06, sepia=(255, 232, 196), grain=2.2, vignette=0.10, texture='canvas'),
-}
-
-def finish(img, w, h, grade, seed=0, blur=None):
-    g = dict(GRADES[grade])
-    if blur is not None: g['blur'] = blur
-    rng = np.random.default_rng(seed)
-    big = np.asarray(img).astype(np.float32)
-    H_, W_ = big.shape[:2]
-    # soft light from the upper left, a little shadow at the lower right
-    yy, xx = np.mgrid[0:H_, 0:W_]
-    light = 1.06 - 0.16 * ((xx / W_) * 0.6 + (yy / H_) * 0.4)
-    big *= light[..., None]
-    img = Image.fromarray(np.clip(big, 0, 255).astype(np.uint8))
-    from PIL import ImageFilter
-    img = img.filter(ImageFilter.GaussianBlur(g['blur'] * S))          # painterly softness, no vector edges
-    img = img.resize((w * PX, h * PX), Image.LANCZOS)
-    a = np.asarray(img).astype(np.float32)
-    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
-    a = a * (1 - g['desat']) + lum[..., None] * g['desat']              # muted colours
-    a = (a - 128) * g['contrast'] + 128                                 # softer contrast
-    a = a * (1 - g['lift'] / 255) + g['lift']                           # faded blacks
-    sep = (lum[..., None] / 255) * np.array(g['sepia'], np.float32)
-    a = a * (1 - g['tone']) + sep * g['tone']                           # warm, aged tone
-    h_, w_ = a.shape[:2]
-    yy, xx = np.mgrid[0:h_, 0:w_]
-    if g['texture'] == 'canvas':                                        # fine canvas weave
-        a *= (1 + 0.015 * (((xx + yy) % 2) * 2 - 1))[..., None]
-    else:                                                               # paper fibres
-        a *= (1 + 0.03 * rng.normal(0, 1, (h_, w_)).clip(-2, 2) * (rng.random((h_, w_)) < 0.15))[..., None]
-    v = ((xx - w_ / 2) / (w_ / 2)) ** 2 + ((yy - h_ / 2) / (h_ / 2)) ** 2
-    a *= (1 - np.clip(v - 0.35, 0, 1.2) * g['vignette'])[..., None]
-    a += rng.normal(0, g['grain'], (h_, w_))[..., None]
-    return np.clip(a, 0, 255)
-
-FRAMES = {
-    # rings from the outside in: (lit colour, shaded colour)
-    'gold':   [('3a2810', '2a1c0a'), ('b8913f', '7a5a22'), ('f6dc90', 'c89a48'), ('d8b05a', '9c7430'), ('a07a30', '74561e'), ('5a4018', '3e2c10')],
-    'oak':    [('6e5236', '563e28'), ('d9bb92', 'b39270'), ('c8a67e', 'a2825e'), ('8a6a48', '6e5236')],
-    'walnut': [('1e130b', '160d07'), ('7a5236', '553824'), ('5e3c26', '432a1a'), ('3a2416', '2a1a10')],
-    'black':  [('060608', '060608'), ('4a4a52', '24242a'), ('1e1e24', '16161a'), ('0e0e10', '0e0e10')],
-    'white':  [('a8a094', '8c8478'), ('ffffff', 'e6e0d6'), ('f2ede4', 'dcd5c8'), ('c8c0b2', 'b0a898')],
-    'oak_mat':  None,    # oak frame + white passe-partout, for small prints
-    'black_mat': None,   # black frame + white passe-partout
-    'canvas': None,      # gallery-wrapped canvas: only a soft edge
-    'paper': None,       # poster pinned to the wall
-}
-MATS = {'oak_mat': 'oak', 'black_mat': 'black'}
-
-def rings(a, rs, seed, beading=False):
-    h, w = a.shape[:2]
-    rng = np.random.default_rng(seed + 99)
-    n = len(rs)
-    for y in range(h):
-        for x in range(w):
-            e = min(x, y, w - 1 - x, h - 1 - y)
-            if e >= n: continue
-            lit = (y == e or x == e) and not (x == w - 1 - e or y == h - 1 - e)
-            col = np.array(rgb(rs[e][0 if lit else 1])[:3]) * 255
-            if beading and e == 2 and (x + y) % 3 == 0: col = col * 1.15        # baroque beads
-            if beading and e == 3 and (x * 7 + y * 3) % 5 == 0: col = col * 0.8  # carved shadows
-            a[y, x] = np.clip(col + rng.normal(0, 3.5, 3), 0, 255)
-    return n
-
-def inner_shadow(a, n, depth=3, strength=0.42):
-    h, w = a.shape[:2]
-    for i in range(depth):
-        f = 1 - strength * (1 - i / depth)
-        a[n + i, n:w - n] *= f; a[n:h - n, n + i] *= f                  # light from the upper left:
-        a[h - 1 - n - i, n:w - n] *= 1 - (1 - f) * 0.35                  # strong shadow under the top and left
-        a[n:h - n, w - 1 - n - i] *= 1 - (1 - f) * 0.35                  # edges, a faint one on the others
-
-def frame(a, kind, seed=0):
-    h, w = a.shape[:2]
-    if kind == 'canvas':
-        for i in range(2):
-            f = 0.72 + 0.12 * i
-            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f * 0.9; a[:, w - 1 - i] *= f * 0.9
-        return a
-    if kind == 'paper':
-        rng = np.random.default_rng(seed)
-        for i in range(2):
-            f = 0.84 + 0.08 * i
-            a[i, :] *= f; a[:, i] *= f; a[h - 1 - i, :] *= f; a[:, w - 1 - i] *= f
-        for x in range(w):                      # slightly ragged, curled lower corners
-            if rng.random() < 0.3: a[h - 1, x] *= 0.8
-        a[h - 3:, :3] *= 0.85; a[h - 3:, w - 3:] *= 0.85
-        cx = w // 2                             # brass pin with a little shadow
-        for dy in range(-1, 3):
-            for dx in range(-1, 3):
-                if 0 <= 3 + dy < h and abs(dx - 0.5) + abs(dy - 0.5) < 2.2: a[3 + dy, cx + dx] *= 0.75
-        for dy in range(-1, 2):
-            for dx in range(-1, 2):
-                if abs(dx) + abs(dy) < 2: a[3 + dy, cx + dx] = [178, 52, 58]
-        a[2, cx] = [236, 140, 140]
-        return a
-    if kind in MATS:
-        n = rings(a, FRAMES[MATS[kind]], seed)
-        m = max(3, min(h, w) // 10)             # passe-partout
-        mat = np.array([242, 236, 224], np.float32)
-        rng = np.random.default_rng(seed)
-        for y in range(n, h - n):
-            for x in range(n, w - n):
-                if min(x, y, w - 1 - x, h - 1 - y) < n + m: a[y, x] = mat + rng.normal(0, 2, 3)
-        inner_shadow(a, n, 2, 0.25)
-        inner_shadow(a, n + m, 1, 0.3)          # bevelled mat edge
-        return a
-    n = rings(a, FRAMES[kind], seed, beading=(kind == 'gold'))
-    inner_shadow(a, n)
-    return a
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pkit import *
 
 # ============================================================================ the paintings
 def starry_night(p, r):           # after Van Gogh (1889, public domain)
@@ -715,6 +513,9 @@ def city_map(p, r):
     p.poly([(0.9, 0.06), (0.92, 0.15), (0.9, 0.24), (0.88, 0.15)], rgb('8a3a2a')); p.c.restore()
     p.text('N', 'Cardo', 3, 0.9, 0.05, ink)
 
+# the redesigned versions replace the drafts above
+from paintings_v2 import *
+
 # ============================================================================ the list
 # id, width, height, frame, title, author, function
 PAINTINGS = [
@@ -728,26 +529,26 @@ PAINTINGS = [
     ('lemons', 2, 2, 'canvas', 'Lemons', 'Mina Sol', lambda p, r: lemons_pop(p, r, 0)),
     ('grapefruit', 2, 2, 'canvas', 'Grapefruit', 'Mina Sol', lambda p, r: lemons_pop(p, r, 1)),
     ('cocktail', 2, 3, 'canvas', 'Summer Cocktail', 'Mina Sol', cocktail),
-    ('line_apple', 1, 2, 'oak', 'Apple, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'apple')),
-    ('line_lemon', 1, 2, 'oak', 'Lemons, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'lemon')),
-    ('line_strawberry', 1, 2, 'oak', 'Strawberries, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'strawberry')),
+    ('line_apple', 2, 3, 'oak', 'Apple, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'apple')),
+    ('line_lemon', 2, 3, 'oak', 'Lemons, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'lemon')),
+    ('line_strawberry', 2, 3, 'oak', 'Strawberries, One Line', 'A. Linnea', lambda p, r: line_art(p, r, 'strawberry')),
     ('bauhaus', 2, 2, 'oak_mat', 'Composition No. 7', 'Studio Form', bauhaus),
-    ('sunset', 1, 1, 'black_mat', 'Sunset', 'Studio Form', sunset_minimal),
+    ('sunset', 2, 2, 'black_mat', 'Sunset', 'Studio Form', sunset_minimal),
     ('arthouse', 3, 3, 'black', 'Noise of the City', 'Rue Kino', abstract_arthouse),
     ('mountain_lake', 3, 2, 'walnut', 'Mountain Lake', 'Old Pine', mountain_lake),
-    ('cherry_scroll', 1, 3, 'canvas', 'Cherry Blossom Scroll', 'Haru', cherry_scroll),
-    ('misty_forest', 2, 1, 'oak', 'Misty Forest', 'Old Pine', misty_forest),
-    ('cat_portrait', 1, 1, 'gold', 'Sir Whiskers', 'Maître Lumière', cat_portrait),
+    ('cherry_scroll', 2, 4, 'canvas', 'Cherry Blossom Scroll', 'Haru', cherry_scroll),
+    ('misty_forest', 3, 2, 'oak', 'Misty Forest', 'Old Pine', misty_forest),
+    ('cat_portrait', 2, 2, 'gold', 'Sir Whiskers', 'Maître Lumière', cat_portrait),
     ('wanted', 2, 3, 'paper', 'WANTED: Moonlit Thief', 'Sheriff of Littlelia', wanted),
-    ('missing_cat', 1, 2, 'paper', 'MISSING: Mochi', 'a worried neighbour', missing_cat),
-    ('help_wanted', 1, 1, 'paper', 'Help Wanted', 'Café Lumière', help_wanted),
-    ('for_rent', 1, 1, 'paper', 'For Rent', 'Littlelia Homes', for_rent),
-    ('bakery_ad', 2, 1, 'paper', 'Fresh Bread', 'Littlelia Bakery', bakery_ad),
-    ('ice_cream_ad', 1, 2, 'paper', 'Gelato', 'Gelateria Luna', ice_cream_ad),
+    ('missing_cat', 2, 3, 'paper', 'MISSING: Mochi', 'a worried neighbour', missing_cat),
+    ('help_wanted', 2, 2, 'paper', 'Help Wanted', 'Café Lumière', help_wanted),
+    ('for_rent', 2, 2, 'paper', 'For Rent', 'Littlelia Homes', for_rent),
+    ('bakery_ad', 3, 2, 'paper', 'Fresh Bread', 'Littlelia Bakery', bakery_ad),
+    ('ice_cream_ad', 2, 3, 'paper', 'Gelato', 'Gelateria Luna', ice_cream_ad),
     ('jazz_poster', 2, 3, 'paper', 'Jazz Night', 'Moonlit Theater', jazz_poster),
     ('travel_poster', 2, 3, 'paper', 'Visit Littlelia', 'Littlelia Tourism', travel_poster),
     ('movie_poster', 2, 3, 'black', 'The Velvet Clock', 'Moonlit Theater', movie_poster),
-    ('chalk_menu', 2, 2, 'oak', 'Today’s Menu', 'Café Lumière', chalk_menu),
+    ('chalk_menu', 3, 2, 'oak', 'Today’s Menu', 'Café Lumière', chalk_menu),
     ('city_map', 3, 2, 'walnut', 'Map of Littlelia', 'Littlelia Survey', city_map),
 ]
 

@@ -14,10 +14,10 @@ def c(h):
 
 # profile from the board's outer edge inwards, 4 px (= 2 model units), per side
 STYLES = {
-    # glossy black lacquer molding with a thin gold lip; seamless black block sides
+    # plain glossy black lacquer molding (the "lip" is just a dark inner edge); seamless black block sides
     'led_screen': dict(
         dark=c('060608'), light=c('5a5a66'), mid=c('1d1d24'), shade=c('2b2b33'),
-        gold=c('d4ad55'), gold_dark=c('937232'), side=c('17171c'), side_line=None),
+        gold=c('0b0b0e'), gold_dark=c('0b0b0e'), side=c('17171c'), side_line=None),
     # dark wood molding with a gold lip
     'billboard': dict(
         dark=c('2e1a10'), light=c('9a6a45'), mid=c('70472b'), shade=c('553420'),

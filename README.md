@@ -22,6 +22,14 @@ round the outside. Clicking the front of a board with the same block adds one on
  screens are always on. Ads: Fizzberry Soda, Moonlit Theater, Café Lumière, Welcome to Littlelia (4×2 = 32 px per block).
 - **Neon signs**: Open, Café, Heart, Star, Coffee Cup. Right-click switches them on/off.
 
+## Paintings
+31 painting variants (data-driven, `data/cozybillboards/painting_variant/`), 32 px per block with the frame painted in:
+homages to public-domain masters (van Gogh, Hokusai, Monet, Vermeer, Munch), baroque still life, pop-art fruit,
+one-line minimalism, Bauhaus, arthouse, landscapes, and roleplay posters (wanted, missing cat, help wanted,
+for rent, bakery, gelato, jazz night, travel, movie, café menu, city map). Each one is its own item in the
+Cozy Billboards creative tab; in survival they come up at random from an ordinary painting.
+`tools/paintings.py` draws them all and writes the JSON, tag, lang and `Paintings.java`.
+
 ## Adding a billboard
 Put a picture in `textures/ad/<name>.png` (32 px per block of the size it is drawn for), add an `Ads.Ad` in `Ads.java`
 and one `billboard("<name>_billboard", Ads.MY_AD)` line in `CozyBillboards.java`; copy the strawberry milk

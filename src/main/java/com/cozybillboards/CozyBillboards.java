@@ -10,11 +10,15 @@ import com.cozybillboards.panel.PanelBlock;
 import com.cozybillboards.panel.PanelBlockEntity;
 import com.cozybillboards.panel.ScreenPanelBlock;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -110,11 +114,24 @@ public class CozyBillboards {
 
     // ------------------------------------------------------------------ creative tab
 
+    /** A painting item that always hangs this variant (like the ones in the vanilla creative tab). */
+    private static ItemStack painting(String id) {
+        ItemStack stack = new ItemStack(Items.PAINTING);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "minecraft:painting");
+        tag.putString("variant", MODID + ":" + id);
+        stack.set(DataComponents.ENTITY_DATA, CustomData.of(tag));
+        return stack;
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.cozybillboards"))
                     .icon(() -> new ItemStack(STRAWBERRY_MILK_BILLBOARD.get()))
-                    .displayItems((params, output) -> TAB_ITEMS.forEach(i -> output.accept(i.get())))
+                    .displayItems((params, output) -> {
+                        TAB_ITEMS.forEach(i -> output.accept(i.get()));
+                        for (String id : Paintings.IDS) output.accept(painting(id));
+                    })
                     .build());
 
     public CozyBillboards(IEventBus modEventBus, ModContainer modContainer) {

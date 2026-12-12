@@ -515,6 +515,7 @@ def city_map(p, r):
 
 # the redesigned versions replace the drafts above
 from paintings_v2 import *
+from paintings_v3 import *     # blocky Minecraft-style versions
 
 # ============================================================================ the list
 # id, width, height, frame, title, author, function

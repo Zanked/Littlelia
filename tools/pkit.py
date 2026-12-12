@@ -287,3 +287,74 @@ def cloud(p, x, y, s, top='ffffff', under='c9d8ea'):
     for dx, dy, rr in bumps: circle(p, x + dx * s, y + dy * s * k + s * 0.12 * k, rr * s, under)
     for dx, dy, rr in bumps: circle(p, x + dx * s, y + dy * s * k, rr * s, top)
 
+
+# ============================================================================ blocky (Minecraft) kit
+# Everything here works in texture pixels (tx, ty) so the cells land exactly on the texture grid and stay crisp.
+def tw(p): return int(round(p.W / S))
+def th(p): return int(round(p.H / S))
+
+def shade(col, k):
+    c_ = rgb(col) if isinstance(col, str) else col
+    return (max(0, min(1, c_[0] * k)), max(0, min(1, c_[1] * k)), max(0, min(1, c_[2] * k)), c_[3] if len(c_) > 3 else 1)
+
+def pix(p, tx, ty, rows, pal, cell=1, k=1.0, mirror=False):
+    """Pixel sprite: rows of characters, '.' is empty, pal maps characters to colours. mirror=True mirrors each row."""
+    for j, row in enumerate(rows):
+        if mirror: row = row + row[::-1]
+        for i, ch in enumerate(row):
+            if ch == '.' or ch == ' ': continue
+            p.c.rectangle(p.k(tx + i * cell), p.k(ty + j * cell), p.k(cell), p.k(cell))
+            p.src(shade(pal[ch], k)); p.c.fill()
+
+def pblock(p, tx, ty, w, h, col, k=1.0):
+    p.c.rectangle(p.k(tx), p.k(ty), p.k(w), p.k(h)); p.src(shade(col, k)); p.c.fill()
+
+def pdisc(p, cx, cy, R, colour, cell=1):
+    """A pixelated disc: colour(dx, dy, d) gives a colour (or None) for each cell, in cells from the centre."""
+    n = int(math.ceil(R)) + 1
+    for j in range(-n, n + 1):
+        for i in range(-n, n + 1):
+            d = math.hypot(i + 0.5 - 0.5, j + 0.5 - 0.5)
+            if d > R: continue
+            col = colour(i, j, d)
+            if col is None: continue
+            p.c.rectangle(p.k(cx + i * cell), p.k(cy + j * cell), p.k(cell), p.k(cell)); p.src(rgb(col) if isinstance(col, str) else col); p.c.fill()
+
+def cube_head(p, tx, ty, F, D, front, side, top, pal, lit=(1.0, 0.74, 1.12)):
+    """A cube seen three-quarter: front face F px square with an n x n grid, side and top faces D px deep."""
+    c = p.c
+    def face(o, ux, uy, grid, light):
+        for j, row in enumerate(grid):
+            for i, ch in enumerate(row):
+                if ch == '.': continue
+                x = o[0] + i * ux[0] + j * uy[0]; y = o[1] + i * ux[1] + j * uy[1]
+                c.move_to(x, y); c.line_to(x + ux[0], y + ux[1]); c.line_to(x + ux[0] + uy[0], y + ux[1] + uy[1]); c.line_to(x + uy[0], y + uy[1]); c.close_path()
+                p.src(shade(pal[ch], light)); c.fill_preserve(); c.set_line_width(0.6); c.stroke()
+    n = len(front); m = len(side[0]) if side else 0
+    cell = p.k(F) / n
+    x0, y0 = p.k(tx), p.k(ty)
+    if side: face((x0 + p.k(F), y0), (p.k(D) / m, -p.k(D) / m / 2), (0, cell), side, lit[1])
+    if top: face((x0, y0), (cell, 0), (p.k(D) / len(top), -p.k(D) / len(top) / 2), top, lit[2])
+    face((x0, y0), (cell, 0), (0, cell), front, lit[0])
+
+def square_sun(p, cx, cy, s, core='fff3c8', glow='ffd88a', rays=True):
+    if rays:
+        for k_ in range(3):
+            pblock(p, cx - s / 2 - (k_ + 1) * 2, cy - s / 2 - (k_ + 1) * 2, s + (k_ + 1) * 4, s + (k_ + 1) * 4, rgb(glow, 0.22 - k_ * 0.06))
+    pblock(p, cx - s / 2, cy - s / 2, s, s, glow)
+    pblock(p, cx - s / 2 + 1, cy - s / 2 + 1, s - 2, s - 2, core)
+
+def block_cloud(p, tx, ty, w, h=None, col='ffffff', under='d8e4f0'):
+    h = h or max(2, w // 4)
+    pblock(p, tx, ty + h - 1, w, 1, under)
+    pblock(p, tx, ty, w, h - 1, col)
+    pblock(p, tx + w // 5, ty - h // 2, w * 3 // 5, h // 2 + 1, col)
+
+def oak_tree(p, tx, ty, s=1, leaf='3f7a34', leaf2='55923e', trunk='6a4a2a'):
+    """A blocky oak, s = cell size; (tx, ty) is the top-left of the crown."""
+    pblock(p, tx + 2 * s, ty + 4 * s, 2 * s, 4 * s, trunk)
+    pix(p, tx, ty, ['.LLLL.', 'LLlLLL', 'LLLLlL', 'lLLLLL', '.LlLL.'], {'L': leaf, 'l': leaf2}, s)
+
+def spruce(p, tx, ty, s=1, col='24503a', col2='2f6448', trunk='4a3220'):
+    pix(p, tx, ty, ['..L..', '..L..', '.LlL.', '.LLL.', 'LLlLL', 'LLLLl', '..T..', '..T..'],
+        {'L': col, 'l': col2, 'T': trunk}, s)

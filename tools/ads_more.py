@@ -200,7 +200,9 @@ def retro_arcade(p, r, f):
         title(p, 'INSERT COIN', 'Archivo Black', 5.5, 0.70, 0.81, 'ffe86a', maxw=0.32)
 
 def cloud_nine_screen(p, r, f):
-    cloud_nine(p, r, f)
+    import ads_v3
+    ads_v3.cloud_nine(p, r, f)
+cloud_nine_screen.blur = 0.12
 
 def littlelia_news(p, r, f):
     p.fill(p.lin(0, 0, 1, 1, [(0, rgb('16305a')), (1, rgb('2a5a9a'))]))
@@ -260,6 +262,9 @@ def pizza_screen(p, r, f):
     title(p, 'PIZZA', 'Archivo Black', 13, 0.74, 0.62, 'ffd23a', outline='5a1a0e', ow=0.6, glow='ffb23a', maxw=0.44)
     ribbon(p, 0.74, 0.80, 0.34, 0.13, 'c8302a', '7a1a14', '2 COINS', size=5)
 
+# the blocky (Minecraft-style) versions replace the drafts above
+from ads_v3 import *
+
 # id, blocks w, h, function, display name (en), (ru)
 BILLBOARDS = [
     ('pixel_pizza', 3, 2, pixel_pizza, 'Pixel Pizza Billboard', 'Щит «Pixel Pizza»'),
@@ -279,7 +284,7 @@ SCREENS = [
 def draw(fn, w, h, seed, frame=0, grade='modern'):
     p = P(w, h)
     fn(p, random.Random(seed), frame)
-    return finish(p.image(), w, h, grade, seed=seed + frame, blur=0.22)
+    return finish(p.image(), w, h, grade, seed=seed + frame, blur=getattr(fn, 'blur', 0.22))
 
 def main():
     out = 'src/main/resources/assets/cozybillboards/textures/ad'

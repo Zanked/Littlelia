@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** A billboard block: a printed picture with a wooden frame round the board. Right-click with an empty hand switches the backlight of the whole board. */
+/** A billboard block: a printed picture with a wooden frame round the board. Lit when placed; right-click with an empty hand switches the backlight of the whole board. */
 public class BillboardPanelBlock extends PanelBlock {
 
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -25,7 +25,7 @@ public class BillboardPanelBlock extends PanelBlock {
     public BillboardPanelBlock(Properties properties, Ads.Ad picture) {
         super(properties, 16);
         this.picture = picture;
-        registerDefaultState(defaultBlockState().setValue(LIT, false));
+        registerDefaultState(defaultBlockState().setValue(LIT, true));   // lit as soon as it is placed
     }
 
     @Override

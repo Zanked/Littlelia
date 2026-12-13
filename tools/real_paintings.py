@@ -320,7 +320,7 @@ def bauhaus(cv):
     for m, col in ((cv.ell(0.36, 0.40, 0.22), 'd95a3a'), (cv.rect(0.52, 0.12, 0.30, 0.42), '2f5a8a'),
                    (cv.shape(lambda c, W, H: (c.move_to(0.12 * W, 0.92 * H), c.arc(0.40 * W, 0.92 * H, 0.28 * W, math.pi, 2 * math.pi), c.close_path(), c.fill())), 'f0b83a'),
                    (cv.rect(0.66, 0.62, 0.02, 0.30), '1e1e22'), (cv.rect(0.58, 0.70, 0.22, 0.02), '1e1e22'), (cv.ell(0.80, 0.82, 0.06), '1e1e22')):
-        cv.paint(m, cv.mat(col, scale=1.2, seed=hash(col) % 100, contrast=0.35))   # screen-printed: slightly uneven ink
+        cv.paint(m, cv.mat(col, scale=1.2, seed=int(col, 16) % 100, contrast=0.35))   # screen-printed: slightly uneven ink
     cv.img *= (0.97 + 0.05 * value_noise(cv.H, cv.W, 0.8 * SS, 9, 2))[..., None]
 
 def line_art(cv, which):

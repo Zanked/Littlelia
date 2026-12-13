@@ -30,7 +30,9 @@ homages to public-domain masters (van Gogh, Hokusai, Monet, Vermeer, Munch), bar
 one-line minimalism, Bauhaus, arthouse, landscapes, and roleplay posters (wanted, missing cat, help wanted,
 for rent, bakery, gelato, jazz night, travel, movie, café menu, city map). Each one is its own item in the
 Cozy Billboards creative tab; in survival they come up at random from an ordinary painting.
-`tools/paintings.py` draws them all and writes the JSON, tag, lang and `Paintings.java`.
+`tools/paintings.py` writes the JSON, tag, lang and `Paintings.java`; the textures come from
+`tools/real_paintings.py` (MiniaTuria-like realistic manner, toolkit in `tools/real.py`).
+Billboards and screen ads: `tools/real_ads.py`.
 
 ## Adding a billboard
 Put a picture in `textures/ad/<name>.png` (32 px per block of the size it is drawn for), add an `Ads.Ad` in `Ads.java`
